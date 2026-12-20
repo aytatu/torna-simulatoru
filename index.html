@@ -5,24 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>3D Torna Tezgahı Eğitim Simülatörü (Çevrimdışı Sürüm)</title>
+  <title>3D Torna Tezgahı Eğitim Simülatörü (Çevrimdışı v4)</title>
   <style>
     :root {
-      --bg-page: #f3f4f6;
+      --bg-page: #eef2f6;
       --bg-card: #fdfcf9;
-      --bg-subtle: #e9ecf0;
-      --border: #cfd6de;
-      --text: #1e293b;
-      --text-muted: #526071;
-      --stage-bg: #c9d8e6;
-      --accent: #2563eb;
-      --accent-dark: #1d4ed8;
+      --bg-subtle: #e5eaf0;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --stage-bg: #c6d7e6;
+      --accent: #1d4ed8;
       --ok: #15803d;
       --ok-bg: #dcfce7;
       --warn: #b45309;
-      --warn-bg: #fef3c7;
       --danger: #b91c1c;
-      --danger-bg: #fee2e2;
     }
     * { box-sizing: border-box; }
     body {
@@ -34,10 +31,10 @@
       line-height: 1.4;
       padding: 8px;
     }
-    .app { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    .app { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
     .topbar {
       background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center;
+      padding: 9px 12px; display: flex; flex-wrap: wrap; align-items: center;
       justify-content: space-between; gap: 8px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
@@ -52,32 +49,58 @@
       font: inherit; font-weight: 600; border: 1px solid var(--border); border-radius: 8px;
       padding: 7px 10px; background: #fff; color: var(--text); cursor: pointer;
     }
-    button:active { transform: scale(0.98); }
-    button.primary { background: var(--accent); color: #fff; border-color: var(--accent-dark); }
+    button:active { transform: scale(0.97); }
+    button.primary { background: var(--accent); color: #fff; border-color: #1e40af; }
     button.ok { background: var(--ok); color: #fff; border-color: #166534; }
     button.warn { background: var(--warn); color: #fff; border-color: #92400e; }
     button.danger { background: var(--danger); color: #fff; border-color: #991b1b; }
     button.soft { background: var(--bg-subtle); }
     button.sm { padding: 4px 7px; font-size: 11px; }
+
+    .quick-strip {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px 8px; display: flex; gap: 6px; overflow-x: auto; align-items: center;
+    }
+    .quick-strip label { font-size: 11px; font-weight: 700; color: #1e3a5f; white-space: nowrap; }
+    .q-btn { padding: 5px 9px; font-size: 11px; white-space: nowrap; border-radius: 7px; }
+    .q-btn.active { background: #1e3a5f; color: #fff; border-color: #1e3a5f; }
+
     .stage-wrap {
-      position: relative; width: 100%; height: 42dvh; min-height: 290px; max-height: 440px;
-      background: var(--stage-bg); border: 1px solid #aebfce; border-radius: 12px; overflow: hidden;
+      position: relative; width: 100%; height: 52dvh; min-height: 340px; max-height: 540px;
+      background: var(--stage-bg); border: 1px solid #9fb3c8; border-radius: 12px; overflow: hidden;
       touch-action: none;
     }
     #stage3d { width: 100%; height: 100%; display: block; }
-    .hud-top, .hud-bottom {
-      position: absolute; left: 8px; right: 8px; display: flex; flex-wrap: wrap;
-      justify-content: space-between; align-items: center; gap: 6px; pointer-events: none;
+    .hud-top {
+      position: absolute; top: 8px; left: 8px; right: 8px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; pointer-events: none;
     }
-    .hud-top { top: 8px; }
-    .hud-bottom { bottom: 8px; }
+    .hud-bottom {
+      position: absolute; bottom: 8px; left: 8px; right: 128px;
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; pointer-events: none;
+    }
     .pill {
-      pointer-events: auto; background: rgba(253, 252, 249, 0.93);
+      pointer-events: auto; background: rgba(253, 252, 249, 0.94);
       border: 1px solid var(--border); border-radius: 999px;
       padding: 4px 10px; font-size: 11px; font-weight: 600; color: var(--text);
     }
+    .dpad {
+      position: absolute; right: 10px; bottom: 10px;
+      width: 116px; height: 116px; border-radius: 50%;
+      background: rgba(15, 23, 42, 0.24); backdrop-filter: blur(4px);
+      border: 1px solid rgba(255,255,255,0.6);
+      display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+      gap: 3px; padding: 6px;
+    }
+    .dpad button {
+      padding: 0; border-radius: 8px; font-size: 13px; font-weight: 800;
+      background: rgba(253, 252, 249, 0.94); color: #1e3a5f;
+      border: 1px solid #94a3b8; display: grid; place-items: center; user-select: none;
+    }
+    .dpad .center { background: #1e3a5f; color: #fff; font-size: 10px; border-radius: 50%; }
+
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    @media (max-width: 660px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
     .card {
       background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
       padding: 12px; display: flex; flex-direction: column; gap: 8px;
@@ -85,764 +108,16 @@
     .card h2 {
       margin: 0; font-size: 12.5px; font-weight: 700; text-transform: uppercase;
       letter-spacing: 0.03em; color: #1e3a5f; display: flex; justify-content: space-between;
-      align-items: center; border-bottom: 1px solid #e5e9ef; padding-bottom: 6px;
+      align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px;
     }
     .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .btn-row button { flex: 1 1 auto; font-size: 12px; padding: 7px 8px; }
-    .field { display: grid; grid-template-columns: 122px 1fr 56px; gap: 8px; align-items: center; font-size: 12px; }
+    .field { display: grid; grid-template-columns: 130px 1fr 64px; gap: 8px; align-items: center; font-size: 12px; }
     .field input[type="range"] { width: 100%; }
     .field .val { text-align: right; font-weight: 700; color: #1e3a5f; font-variant-numeric: tabular-nums; }
-    .seq-list { display: flex; flex-direction: column; gap: 5px; max-height: 240px; overflow-y: auto; }
+    .seq-list { display: flex; flex-direction: column; gap: 5px; max-height: 230px; overflow-y: auto; }
     .seq-item {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
       background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 6px 8px; font-size: 12px;
     }
-    .seq-item.done { background: var(--ok-bg); border-color: #86efac; }
-    .seq-title { font-weight: 700; }
-    .seq-sub { font-size: 11px; color: var(--text-muted); }
-    .preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .preview-box {
-      background: var(--stage-bg); border: 1px solid #aebfce; border-radius: 10px;
-      overflow: hidden; display: flex; flex-direction: column;
-    }
-    .preview-box span {
-      background: rgba(253, 252, 249, 0.92); padding: 3px 8px; font-size: 11px;
-      font-weight: 700; border-bottom: 1px solid var(--border);
-    }
-    .preview-canvas { width: 100%; height: 110px; display: block; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-    .tab-btn.active { background: #1e3a5f; color: #fff; border-color: #1e3a5f; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
-    th { background: var(--bg-subtle); font-weight: 700; }
-    .status-ok { color: var(--ok); font-weight: 700; }
-    .status-warn { color: var(--warn); font-weight: 700; }
-    .footer {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; font-size: 11.5px; color: var(--text-muted); text-align: center; user-select: none;
-    }
-    .admin-badge {
-      display: none; margin-top: 6px; padding: 4px 10px; background: #dcfce7;
-      color: #166534; border: 1px solid #86efac; border-radius: 999px; font-size: 11px; font-weight: 700;
-    }
-    .admin-badge.show { display: inline-block; }
-    .quiz-q { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 8px; margin-bottom: 6px; }
-    .quiz-q label { display: flex; gap: 6px; align-items: center; margin-top: 3px; cursor: pointer; }
-  </style>
-</head>
-<body>
-<div class="app">
-
-  <!-- ÜST BAR -->
-  <div class="topbar">
-    <div class="brand">
-      <div class="brand-badge">T</div>
-      <div>
-        <h1>3D Torna Tezgahı Eğitim Simülatörü</h1>
-        <small>%100 Çevrimdışı • Ø30 mm Çelik Mil • 14 Takım &amp; 14 Sıralı İşlem</small>
-      </div>
-    </div>
-    <div class="power-row">
-      <button id="btnPower" class="danger">⏻ GÜÇ: KAPALI</button>
-      <button id="btnRunQueue" class="ok">▶ SIRAYI ÇALIŞTIR</button>
-      <button id="btnStop" class="warn">■ DURDUR</button>
-      <button id="btnResetAll" class="soft">↺ SIFIRLA</button>
-    </div>
-  </div>
-
-  <!-- ÇEVRİMDIŞI 3D CANVAS SAHNESİ -->
-  <div class="stage-wrap">
-    <canvas id="stage3d"></canvas>
-    <div class="hud-top">
-      <div id="hudStatus" class="pill">HAZIR — Çevrimdışı 3D motor aktif. Gücü açıp kurulumu tamamlayın.</div>
-      <button id="btnResetCam" class="pill">🎥 Kamerayı Sıfırla</button>
-    </div>
-    <div class="hud-bottom">
-      <div id="hudZero" class="pill">Sıfır Noktası: Bekleniyor (Sağ Uç / Dış Çap − Paso)</div>
-      <div class="pill">Sürükle: Döndür • Tekerlek: Yakınlaştır • Çevrimdışı Çalışır</div>
-    </div>
-  </div>
-
-  <!-- SIRALI İŞLEM KUYRUĞU + ÖNİZLEME -->
-  <div class="grid-2">
-    <div class="card">
-      <h2>
-        <span>14 İşlem Sıralı Kuyruk</span>
-        <span id="queueBadge" class="status-warn">0 / 0</span>
-      </h2>
-      <div class="btn-row">
-        <select id="selOp" style="flex:2 1 180px;"></select>
-        <button id="btnAddOp" class="primary" style="flex:0 0 auto;">+ Kuyruğa Ekle</button>
-      </div>
-      <div class="btn-row">
-        <button class="soft sm" id="btnPreset7">7 Adımlı Kademeli Mil</button>
-        <button class="soft sm" id="btnNextOp">⏭ Sıradaki İşlem</button>
-        <button class="soft sm" id="btnClearQueue">Kuyruğu Temizle</button>
-      </div>
-      <div class="seq-list" id="queueList"></div>
-    </div>
-
-    <div class="card">
-      <h2>
-        <span>Önceki / Sonraki Önizleme</span>
-        <span style="font-size:11px;font-weight:600;color:#526071;">Tam Çerçeve</span>
-      </h2>
-      <div class="preview-grid">
-        <div class="preview-box">
-          <span>Önceki (Ham Ø30 mm)</span>
-          <canvas id="prevBefore" class="preview-canvas"></canvas>
-        </div>
-        <div class="preview-box">
-          <span>Sonraki (Güncel Durum)</span>
-          <canvas id="prevAfter" class="preview-canvas"></canvas>
-        </div>
-      </div>
-      <div class="field">
-        <span>Paso (Talaş Derinliği)</span>
-        <input id="rngPaso" type="range" min="0.5" max="3.0" step="0.5" value="1.0" />
-        <span class="val" id="valPaso">1.0 mm</span>
-      </div>
-      <div class="field">
-        <span>Hedef Dış Çap</span>
-        <input id="rngOd" type="range" min="22" max="28" step="1" value="25" />
-        <span class="val" id="valOd">Ø25 mm</span>
-      </div>
-      <div class="field">
-        <span>Kademe Çapı</span>
-        <input id="rngStepD" type="range" min="14" max="23" step="1" value="20" />
-        <span class="val" id="valStepD">Ø20 mm</span>
-      </div>
-      <div class="field">
-        <span>Kademe Boyu</span>
-        <input id="rngStepL" type="range" min="15" max="40" step="1" value="26" />
-        <span class="val" id="valStepL">26 mm</span>
-      </div>
-      <div class="field">
-        <span>Kör Delik Çapı</span>
-        <input id="rngHoleD" type="range" min="6" max="14" step="1" value="10" />
-        <span class="val" id="valHoleD">Ø10 mm</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- MANUEL & OTOMATİK KURULUM + SUPORT / KUMPAS -->
-  <div class="grid-2">
-    <div class="card">
-      <h2>
-        <span>1. Parça, Ayna &amp; Takım Kurulumu</span>
-        <span id="setupBadge" class="status-warn">Eksik</span>
-      </h2>
-      <div class="btn-row">
-        <button id="btnMountPart">1a. Parçayı Tak</button>
-        <button id="btnTightenChuck" class="warn">1b. Anahtarla Sık</button>
-        <button id="btnAutoChuck" class="primary">⚡ Oto Bağla</button>
-        <button id="btnUnmountPart" class="soft">Parçayı Sök</button>
-      </div>
-      <div class="btn-row">
-        <button id="btnMountTool">2a. Takımı Tak</button>
-        <button id="btnTightenTool" class="warn">2b. Cıvatayı Sık</button>
-        <button id="btnZeroTool" class="ok">2c. Sıfırla (Uçta Paso Kadar)</button>
-        <button id="btnRemoveTool" class="soft">Takım Sök</button>
-      </div>
-      <div style="font-size:11.5px;color:#526071;">
-        <strong>Not:</strong> <em>2c. Sıfırla</em> komutu kesici kalemi dairenin merkezine değil, <strong>milin sağ ucundaki dış çapa (− paso kadar)</strong> konumlandırır.
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>
-        <span>2. Suport, Gezer Punta &amp; Verniyer Kumpas</span>
-        <span id="puntaBadge" class="status-warn">Uzak</span>
-      </h2>
-      <div class="field">
-        <span>Z (Boyuna)</span>
-        <input id="rngZ" type="range" min="-2.0" max="1.0" step="0.05" value="0.0" />
-        <span class="val" id="valZ">0.00</span>
-      </div>
-      <div class="field">
-        <span>X (Enine)</span>
-        <input id="rngX" type="range" min="0.1" max="1.2" step="0.02" value="0.34" />
-        <span class="val" id="valX">0.34</span>
-      </div>
-      <div class="field">
-        <span>Gezer Punta</span>
-        <input id="rngPunta" type="range" min="0" max="100" step="1" value="15" />
-        <span class="val" id="valPunta">15%</span>
-      </div>
-      <div class="btn-row">
-        <button id="btnLockPunta" class="soft">Punta Kilitle</button>
-        <button id="btnMeasure" class="primary">📏 Kumpasla Ölç &amp; Kaydet</button>
-        <button id="btnCopySummary" class="soft">📋 Özeti Kopyala</button>
-      </div>
-      <div id="caliperReadout" style="font-size:12px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:6px 8px;">
-        Sanal Verniyer Kumpas (1/20 mm): Ölçüm bekleniyor.
-      </div>
-    </div>
-  </div>
-
-  <!-- REHBER, İSG & QUİZ -->
-  <div class="card">
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="tools">🛠️ 14 Kesici Takım</button>
-      <button class="tab-btn" data-tab="ops">📘 14 Torna İşlemi</button>
-      <button class="tab-btn" data-tab="isg">🦺 İSG (9 Madde)</button>
-      <button class="tab-btn" data-tab="quiz">📝 Mini Quiz (10 Soru)</button>
-    </div>
-    <div id="tab-tools" class="tab-panel active">
-      <table><thead><tr><th>#</th><th>Takım Adı</th><th>Görevi ve Kullanım Yeri</th></tr></thead><tbody id="tblTools"></tbody></table>
-    </div>
-    <div id="tab-ops" class="tab-panel">
-      <table><thead><tr><th>#</th><th>İşlem</th><th>Açıklama</th></tr></thead><tbody id="tblOps"></tbody></table>
-    </div>
-    <div id="tab-isg" class="tab-panel"><div id="isgList" style="display:flex;flex-direction:column;gap:5px;"></div></div>
-    <div id="tab-quiz" class="tab-panel"><div id="quizBox"></div><button id="btnCheckQuiz" class="primary">Cevapları Kontrol Et</button><div id="quizScore" style="margin-top:6px;font-weight:700;"></div></div>
-  </div>
-
-  <!-- ALTBİLGİ -->
-  <div class="footer" id="footerNote">
-    Bu eğitim simülatörü Öğretmen <strong>Vedat Tuncer</strong> tarafından tasarlanmıştır.
-    Eğitim amaçlıdır; gerçek tezgâh İSG kuralları ve öğretmen gözetiminin yerine geçmez.
-    Kişisel veri toplanmaz; ölçümler yalnızca cihazınızda saklanır.
-    <div><span id="adminBadge" class="admin-badge">Öğretmen Modu Aktif • Çevrimdışı Yerel Sürüm</span></div>
-  </div>
-
-</div>
-
-<script>
-const $ = id => document.getElementById(id);
-
-const OPS_DATA = [
-  { id: 'facing',  name: '1. Alın tornalama',      tool: 'Alın tornalama kalemi', desc: 'Parçanın uç yüzeyini düzeltme' },
-  { id: 'od',      name: '2. Boyuna tornalama',    tool: 'Dış çap kalemi',        desc: 'Dış çap boyunca talaş kaldırma' },
-  { id: 'step',    name: '3. Kademeli tornalama',  tool: 'Dış çap kalemi',        desc: 'Belirtilen çap ve boyda omuz oluşturma' },
-  { id: 'taper',   name: '4. Konik tornalama',     tool: 'Dış çap kalemi',        desc: 'Konik yüzey oluşturma' },
-  { id: 'groove',  name: '5. Kanal açma',          tool: 'Kanal kalemi',          desc: 'Parçaya segman/yağ kanalı oluşturma' },
-  { id: 'chamfer', name: '6. Pah kırma',           tool: 'Pah kırma kalemi',      desc: 'Köşelere 45° açı verme' },
-  { id: 'thread',  name: '7. Dış vida açma',       tool: 'Dış vida kalemi',       desc: 'Mil ucuna vida dişi açma' },
-  { id: 'parting', name: '8. Parçayı ayırma',      tool: 'Kesme kalemi',          desc: 'Parçayı çubuktan ayırma' },
-  { id: 'drill',   name: '9. Kör delik & havşa',   tool: 'Punta matkabı + Matkap',desc: 'Uç yüzeyde kör delik ve 45° havşa' },
-  { id: 'bore',    name: '10. İç çap tornalama',   tool: 'İç çap kalemi',         desc: 'Delik çapını büyütme' },
-  { id: 'ream',    name: '11. Raybalama',          tool: 'Rayba',                 desc: 'Hassas delik yüzeyi elde etme' },
-  { id: 'inthread',name: '12. İç vida açma',       tool: 'İç vida kalemi',        desc: 'Delik içerisine diş açma' },
-  { id: 'knurl',   name: '13. Tırtıl çekme',       tool: 'Tırtıl takımı',         desc: 'Yüzeyde tutucu tırtıl deseni' },
-  { id: 'profile', name: '14. Profil / küresel',   tool: 'Form kalemi',           desc: 'Eğrisel veya küresel yüzey oluşturma' }
-];
-
-const state = {
-  powerOn: false,
-  partMounted: true,
-  chuckTightened: true,
-  toolMounted: true,
-  toolTightened: true,
-  toolZeroed: false,
-  puntaLocked: false,
-  rawDia: 30,
-  paso: 1.0,
-  targetOd: 25,
-  targetStepD: 20,
-  targetStepL: 26,
-  targetHoleD: 10,
-  // Cumulative workpiece flags
-  facingDone: false,
-  odDone: false, odDia: 30,
-  stepDone: false, stepDia: 30, stepLen: 26,
-  taperDone: false,
-  grooveDone: false,
-  chamferDone: false,
-  threadDone: false,
-  partingDone: false,
-  drillDone: false, holeDia: 10,
-  boreDone: false,
-  reamDone: false,
-  inthreadDone: false,
-  knurlDone: false,
-  profileDone: false,
-  // Tool pos in world units (right end tip X=0 local)
-  toolZ: 0.0, // 0 at right tip
-  toolX: 0.34, // radius from centerline (NOT 0!)
-  puntaPct: 15,
-  spinAngle: 0,
-  // Queue
-  queue: [
-    { op: 'facing', done: false },
-    { op: 'od', done: false },
-    { op: 'step', done: false },
-    { op: 'groove', done: false },
-    { op: 'chamfer', done: false },
-    { op: 'thread', done: false },
-    { op: 'drill', done: false }
-  ],
-  // Camera orbit
-  yaw: 0.42,
-  pitch: 0.34,
-  zoom: 1.0
-};
-
-// Populate select
-OPS_DATA.forEach(o => {
-  const opt = document.createElement('option');
-  opt.value = o.id;
-  opt.textContent = `${o.name} (${o.tool})`;
-  $('selOp').appendChild(opt);
-});
-
-function setStatus(m) { $('hudStatus').textContent = m; }
-
-function updateBadges() {
-  const doneCnt = state.queue.filter(q => q.done).length;
-  $('queueBadge').textContent = `${doneCnt} / ${state.queue.length}`;
-  $('queueBadge').className = (state.queue.length > 0 && doneCnt === state.queue.length) ? 'status-ok' : 'status-warn';
-
-  const okSetup = state.partMounted && state.chuckTightened && state.toolMounted && state.toolTightened;
-  $('setupBadge').textContent = okSetup ? (state.toolZeroed ? 'Hazır & Sıfırlandı' : 'Bağlı (Sıfırla)') : 'Eksik';
-  $('setupBadge').className = okSetup ? 'status-ok' : 'status-warn';
-
-  $('btnPower').textContent = state.powerOn ? '⏻ GÜÇ: AÇIK' : '⏻ GÜÇ: KAPALI';
-  $('btnPower').className = state.powerOn ? 'ok' : 'danger';
-  renderQueue();
-}
-
-function renderQueue() {
-  const list = $('queueList');
-  if (!state.queue.length) {
-    list.innerHTML = '<div style="color:#526071;font-size:12px;padding:6px;">Kuyruk boş. Yukarıdan işlem seçip ekleyin.</div>';
-    return;
-  }
-  list.innerHTML = state.queue.map((item, idx) => {
-    const info = OPS_DATA.find(o => o.id === item.op);
-    return `
-      <div class="seq-item ${item.done ? 'done' : ''}">
-        <div>
-          <div class="seq-title">${idx + 1}. ${info.name} ${item.done ? '✓' : ''}</div>
-          <div class="seq-sub">${info.tool}</div>
-        </div>
-        <div style="display:flex;gap:3px;">
-          <button class="sm" onclick="moveQueue(${idx},-1)">↑</button>
-          <button class="sm" onclick="moveQueue(${idx},1)">↓</button>
-          <button class="sm primary" onclick="execQueueItem(${idx})">Yap</button>
-          <button class="sm soft" onclick="removeQueue(${idx})">×</button>
-        </div>
-      </div>`;
-  }).join('');
-}
-
-window.moveQueue = (i, dir) => {
-  const j = i + dir;
-  if (j < 0 || j >= state.queue.length) return;
-  const tmp = state.queue[i]; state.queue[i] = state.queue[j]; state.queue[j] = tmp;
-  updateBadges();
-};
-window.removeQueue = i => { state.queue.splice(i, 1); updateBadges(); };
-
-function applyOp(opId) {
-  if (!state.powerOn) { setStatus('⚠ Önce Ana Güç Şalterini AÇIN!'); return false; }
-  if (!state.partMounted || !state.chuckTightened || !state.toolMounted || !state.toolTightened) {
-    setStatus('⚠ Parça ve kesici takım sıkılı olmalı!'); return false;
-  }
-  switch (opId) {
-    case 'facing': state.facingDone = true; break;
-    case 'od': state.odDone = true; state.odDia = state.targetOd; break;
-    case 'step': state.stepDone = true; state.stepDia = state.targetStepD; state.stepLen = state.targetStepL; break;
-    case 'taper': state.taperDone = true; break;
-    case 'groove': state.grooveDone = true; break;
-    case 'chamfer': state.chamferDone = true; break;
-    case 'thread': state.threadDone = true; break;
-    case 'parting': state.partingDone = true; break;
-    case 'drill': state.drillDone = true; state.holeDia = state.targetHoleD; state.puntaPct = 82; $('rngPunta').value = 82; $('valPunta').textContent = '82%'; break;
-    case 'bore': state.boreDone = true; break;
-    case 'ream': state.reamDone = true; break;
-    case 'inthread': state.inthreadDone = true; break;
-    case 'knurl': state.knurlDone = true; break;
-    case 'profile': state.profileDone = true; break;
-  }
-  zeroToolToTip();
-  const info = OPS_DATA.find(o => o.id === opId);
-  setStatus(`✓ ${info.name} tamamlandı.`);
-  drawAllPreviews();
-  return true;
-}
-
-window.execQueueItem = idx => {
-  const item = state.queue[idx];
-  if (!item) return;
-  if (applyOp(item.op)) { item.done = true; updateBadges(); }
-};
-
-function zeroToolToTip() {
-  if (!state.partMounted || !state.toolMounted) { setStatus('Önce parça ve takımı bağlayın!'); return; }
-  const activeDia = state.stepDone ? state.stepDia : (state.odDone ? state.odDia : state.rawDia);
-  const outerR = activeDia / 60; // visual radius normalized
-  const pasoR = state.paso / 60;
-  state.toolZ = 0.0; // right end face (Z = 0)
-  state.toolX = Math.max(0.08, outerR - pasoR); // strictly outer diameter minus paso!
-  state.toolZeroed = true;
-  $('rngZ').value = 0; $('valZ').textContent = '0.00';
-  $('rngX').value = state.toolX.toFixed(2); $('valX').textContent = state.toolX.toFixed(2);
-  $('hudZero').textContent = `✓ Sıfırlandı: Sağ Uç (Z=0) • Dış Çap − ${state.paso.toFixed(1)} mm Paso`;
-  setStatus(`Kalem sağ uçta, dış çaptan ${state.paso.toFixed(1)} mm paso içeride sıfırlandı.`);
-  updateBadges();
-}
-
-// Button events
-$('btnPower').onclick = () => {
-  state.powerOn = !state.powerOn;
-  setStatus(state.powerOn ? 'Ana güç AÇIK. İşleme hazır.' : 'Ana güç KAPALI.');
-  updateBadges();
-};
-$('btnAddOp').onclick = () => { state.queue.push({ op: $('selOp').value, done: false }); updateBadges(); };
-$('btnPreset7').onclick = () => {
-  state.queue = ['facing','od','step','groove','chamfer','thread','parting'].map(op => ({ op, done: false }));
-  updateBadges(); setStatus('7 adımlı kademeli mil sırası yüklendi.');
-};
-$('btnClearQueue').onclick = () => { state.queue = []; updateBadges(); };
-$('btnNextOp').onclick = () => {
-  const idx = state.queue.findIndex(q => !q.done);
-  if (idx === -1) { setStatus('Kuyruktaki tüm işlemler tamamlandı!'); return; }
-  window.execQueueItem(idx);
-};
-let timer = null;
-$('btnRunQueue').onclick = () => {
-  if (!state.powerOn) { setStatus('⚠ Önce Ana Güç Şalterini AÇIN!'); return; }
-  if (timer) clearInterval(timer);
-  timer = setInterval(() => {
-    const idx = state.queue.findIndex(q => !q.done);
-    if (idx === -1) { clearInterval(timer); timer = null; setStatus('✓ Tüm sıralı işlemler tamamlandı!'); return; }
-    window.execQueueItem(idx);
-  }, 750);
-};
-$('btnStop').onclick = () => { if (timer) { clearInterval(timer); timer = null; } setStatus('Durduruldu.'); };
-$('btnResetAll').onclick = () => {
-  if (timer) { clearInterval(timer); timer = null; }
-  Object.assign(state, {
-    facingDone:false, odDone:false, odDia:30, stepDone:false, stepDia:30,
-    taperDone:false, grooveDone:false, chamferDone:false, threadDone:false,
-    partingDone:false, drillDone:false, boreDone:false, reamDone:false,
-    inthreadDone:false, knurlDone:false, profileDone:false, toolZeroed:false, puntaPct:15
-  });
-  state.queue.forEach(q => q.done = false);
-  $('rngPunta').value = 15; $('valPunta').textContent = '15%';
-  $('hudZero').textContent = 'Sıfır Noktası: Bekleniyor (Sağ Uç / Dış Çap − Paso)';
-  drawAllPreviews(); updateBadges(); setStatus('Ham Ø30 mm çelik mil sıfırlandı.');
-};
-
-$('btnMountPart').onclick = () => { state.partMounted = true; updateBadges(); };
-$('btnTightenChuck').onclick = () => { state.chuckTightened = true; updateBadges(); };
-$('btnAutoChuck').onclick = () => { state.partMounted = true; state.chuckTightened = true; updateBadges(); setStatus('Parça otomatik bağlandı.'); };
-$('btnUnmountPart').onclick = () => { state.partMounted = false; state.chuckTightened = false; updateBadges(); };
-$('btnMountTool').onclick = () => { state.toolMounted = true; updateBadges(); };
-$('btnTightenTool').onclick = () => { state.toolTightened = true; updateBadges(); };
-$('btnZeroTool').onclick = zeroToolToTip;
-$('btnRemoveTool').onclick = () => { state.toolMounted = false; state.toolTightened = false; state.toolZeroed = false; updateBadges(); };
-$('btnLockPunta').onclick = () => {
-  state.puntaLocked = !state.puntaLocked;
-  $('puntaBadge').textContent = state.puntaLocked ? '✓ KİLİTLİ' : 'Açık';
-  $('puntaBadge').className = state.puntaLocked ? 'status-ok' : 'status-warn';
-};
-
-// Sliders
-$('rngPaso').oninput = e => { state.paso = +e.target.value; $('valPaso').textContent = `${state.paso.toFixed(1)} mm`; };
-$('rngOd').oninput = e => { state.targetOd = +e.target.value; $('valOd').textContent = `Ø${state.targetOd} mm`; };
-$('rngStepD').oninput = e => { state.targetStepD = +e.target.value; $('valStepD').textContent = `Ø${state.targetStepD} mm`; };
-$('rngStepL').oninput = e => { state.targetStepL = +e.target.value; $('valStepL').textContent = `${state.targetStepL} mm`; };
-$('rngHoleD').oninput = e => { state.targetHoleD = +e.target.value; $('valHoleD').textContent = `Ø${state.targetHoleD} mm`; };
-$('rngZ').oninput = e => { state.toolZ = +e.target.value; $('valZ').textContent = state.toolZ.toFixed(2); };
-$('rngX').oninput = e => { state.toolX = +e.target.value; $('valX').textContent = state.toolX.toFixed(2); };
-$('rngPunta').oninput = e => {
-  state.puntaPct = +e.target.value; $('valPunta').textContent = `${state.puntaPct}%`;
-  $('puntaBadge').textContent = state.puntaPct >= 78 ? '✓ DAYANDI' : 'Uzak';
-  $('puntaBadge').className = state.puntaPct >= 78 ? 'status-ok' : 'status-warn';
-};
-
-// Virtual verniyer caliper
-$('btnMeasure').onclick = () => {
-  const od = state.odDone ? state.odDia : state.rawDia;
-  const tolOk = Math.abs(od - state.targetOd) <= 0.1 || !state.odDone;
-  const txt = `Verniyer Kumpas (1/20 mm) — Dış Çap: Ø${od.toFixed(2)} mm (${tolOk ? 'Tolerans OK' : 'Kontrol!'}) | ` +
-    `Kademe: ${state.stepDone ? `Ø${state.stepDia}×${state.stepLen} mm` : '—'} | ` +
-    `Vida: ${state.threadDone ? `M${state.stepDone ? state.stepDia : state.targetStepD}` : '—'} | ` +
-    `Delik: ${state.drillDone ? `Ø${state.holeDia} mm` : '—'} | Paso: ${state.paso.toFixed(1)} mm`;
-  $('caliperReadout').textContent = txt;
-  try { localStorage.setItem('torna_verniyer', txt); } catch (e) {}
-};
-$('btnCopySummary').onclick = () => {
-  navigator.clipboard?.writeText($('caliperReadout').textContent).then(() => setStatus('Özet kopyalandı!'));
-};
-
-// ======== PURE OFFLINE 3D PROJECTION ENGINE ========
-const canvas = $('stage3d');
-const ctx = canvas.getContext('2d');
-
-function project(x, y, z, w, h) {
-  const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
-  const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
-  const x1 = x * cy - z * sy;
-  const z1 = x * sy + z * cy;
-  const y2 = y * cp - z1 * sp;
-  const z2 = y * sp + z1 * cp + 6.5;
-  const scale = (Math.min(w, h) * 0.92 * state.zoom) / Math.max(1.2, z2);
-  return { sx: w / 2 + x1 * scale, sy: h / 2 - y2 * scale, s: scale };
-}
-
-function drawBox(x0, x1, y0, y1, z0, z1, fill, stroke, w, h) {
-  const pts = [
-    project(x0,y0,z0,w,h), project(x1,y0,z0,w,h), project(x1,y1,z0,w,h), project(x0,y1,z0,w,h),
-    project(x0,y0,z1,w,h), project(x1,y0,z1,w,h), project(x1,y1,z1,w,h), project(x0,y1,z1,w,h)
-  ];
-  const faces = [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]];
-  ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = 1;
-  faces.forEach(f => {
-    ctx.beginPath();
-    ctx.moveTo(pts[f[0]].sx, pts[f[0]].sy);
-    for (let i=1;i<4;i++) ctx.lineTo(pts[f[i]].sx, pts[f[i]].sy);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-  });
-}
-
-function drawCylSeg(x0, x1, r, fill, w, h, groove=false, knurl=false, thread=false) {
-  const p0 = project(x0, 0.35, 0, w, h);
-  const p1 = project(x1, 0.35, 0, w, h);
-  const r0 = r * p0.s, r1 = r * p1.s;
-  const g = ctx.createLinearGradient(0, p0.sy - r0, 0, p0.sy + r0);
-  g.addColorStop(0, '#f8fafc');
-  g.addColorStop(0.4, fill);
-  g.addColorStop(0.85, '#64748b');
-  g.addColorStop(1, '#cbd5e1');
-  ctx.fillStyle = g;
-  ctx.strokeStyle = '#475569';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(p0.sx, p0.sy - r0);
-  ctx.lineTo(p1.sx, p1.sy - r1);
-  ctx.lineTo(p1.sx, p1.sy + r1);
-  ctx.lineTo(p0.sx, p0.sy + r0);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-
-  if (thread) {
-    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.2;
-    for (let t = 0.08; t < 0.92; t += 0.14) {
-      const tx = p0.sx + (p1.sx - p0.sx) * t;
-      ctx.beginPath(); ctx.moveTo(tx, p0.sy - r0); ctx.lineTo(tx, p0.sy + r0); ctx.stroke();
-    }
-  }
-  if (knurl) {
-    ctx.strokeStyle = 'rgba(30,41,59,0.55)'; ctx.lineWidth = 0.9;
-    for (let t = 0.1; t < 0.9; t += 0.16) {
-      const tx = p0.sx + (p1.sx - p0.sx) * t;
-      ctx.beginPath(); ctx.moveTo(tx - 6, p0.sy - r0); ctx.lineTo(tx + 6, p0.sy + r0); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(tx + 6, p0.sy - r0); ctx.lineTo(tx - 6, p0.sy + r0); ctx.stroke();
-    }
-  }
-  if (groove) {
-    const gx = (p0.sx + p1.sx) / 2;
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(gx - 3, p0.sy - r0 + 2, 6, (r0 - 2) * 2);
-  }
-}
-
-function renderStage() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = canvas.clientWidth, h = Math.max(1, canvas.clientHeight);
-  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-  }
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = '#c9d8e6'; ctx.fillRect(0, 0, w, h);
-
-  // Subtle floor grid
-  ctx.strokeStyle = 'rgba(100,116,139,0.22)'; ctx.lineWidth = 1;
-  for (let gx = -4; gx <= 4; gx++) {
-    const a = project(gx, -0.55, -2.5, w, h), b = project(gx, -0.55, 2.5, w, h);
-    ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
-  }
-
-  // Lathe bed & headstock
-  drawBox(-2.9, 2.9, -0.55, -0.15, -0.75, 0.75, '#64748b', '#334155', w, h);
-  drawBox(-2.85, -1.65, -0.15, 1.05, -0.68, 0.68, '#5c6b7a', '#334155', w, h);
-
-  // Chuck (bright aluminum)
-  drawCylSeg(-1.65, -1.25, 0.68, '#e2e8f0', w, h);
-  // Red jaws
-  const jawR = state.chuckTightened ? 0.36 : 0.48;
-  for (let i = 0; i < 3; i++) {
-    const a = state.spinAngle + (i * Math.PI * 2) / 3;
-    const jy = 0.35 + Math.sin(a) * jawR, jz = Math.cos(a) * jawR;
-    drawBox(-1.25, -1.08, jy - 0.08, jy + 0.08, jz - 0.08, jz + 0.08, '#b91c1c', '#7f1d1d', w, h);
-  }
-
-  // Cumulative Workpiece
-  if (state.partMounted) {
-    const totalLen = state.facingDone ? 1.88 : 1.98;
-    const rRaw = state.rawDia / 60;
-    const rOd = (state.odDone ? state.odDia : state.rawDia) / 60;
-    const rStep = (state.stepDone ? state.stepDia : (state.odDone ? state.odDia : state.rawDia)) / 60;
-    const xStart = -1.08;
-    const xMid = xStart + 0.85;
-    const xEnd = xStart + totalLen;
-
-    drawCylSeg(xStart, xStart + 0.32, rRaw, '#cbd5e1', w, h);
-    drawCylSeg(xStart + 0.32, xMid, rOd, '#cbd5e1', w, h, state.grooveDone, state.knurlDone, false);
-    drawCylSeg(xMid, xEnd, rStep, '#cbd5e1', w, h, false, false, state.threadDone);
-
-    // Blind hole on right face
-    if (state.drillDone) {
-      const pf = project(xEnd, 0.35, 0, w, h);
-      const hr = (state.holeDia / 120) * pf.s * 1.4;
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath(); ctx.ellipse(pf.sx, pf.sy, hr * 0.65, hr, 0, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-
-  // Carriage & Toolpost & Tool (Z=0 at right tip, X = outer radius - paso)
-  const tipX = -1.08 + (state.facingDone ? 1.88 : 1.98);
-  const toolTipX = tipX + state.toolZ;
-  const toolTipZ = state.toolX;
-  drawBox(toolTipX - 0.35, toolTipX + 0.35, -0.15, 0.10, toolTipZ + 0.15, toolTipZ + 0.95, '#2b5b84', '#1e3a5f', w, h);
-  if (state.toolMounted) {
-    drawBox(toolTipX - 0.14, toolTipX + 0.14, 0.10, 0.36, toolTipZ + 0.25, toolTipZ + 0.55, '#0e7490', '#164e63', w, h);
-    drawBox(toolTipX - 0.05, toolTipX + 0.05, 0.28, 0.38, toolTipZ, toolTipZ + 0.36, '#2563eb', '#1e3a8a', w, h);
-    // Carbide insert tip (green when zeroed)
-    const pt = project(toolTipX, 0.35, toolTipZ, w, h);
-    ctx.fillStyle = state.toolZeroed ? '#22c55e' : '#eab308';
-    ctx.beginPath(); ctx.arc(pt.sx, pt.sy, 5.5, 0, Math.PI * 2); ctx.fill();
-  }
-
-  // Tailstock (Gezer Punta)
-  const tx = 2.15 - (state.puntaPct / 100) * 0.72;
-  drawBox(tx, tx + 0.85, -0.15, 0.78, -0.42, 0.42, '#4d7c5f', '#2f523d', w, h);
-  drawCylSeg(tx - 0.38, tx, 0.09, '#e2e8f0', w, h);
-
-  if (state.powerOn && state.partMounted) state.spinAngle += 0.12;
-  requestAnimationFrame(renderStage);
-}
-
-// Drag & wheel orbit
-let drag = false, lx = 0, ly = 0;
-canvas.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; ly = e.clientY; });
-window.addEventListener('pointerup', () => drag = false);
-window.addEventListener('pointermove', e => {
-  if (!drag) return;
-  state.yaw += (e.clientX - lx) * 0.008;
-  state.pitch = Math.max(-0.4, Math.min(1.1, state.pitch + (e.clientY - ly) * 0.008));
-  lx = e.clientX; ly = e.clientY;
-});
-canvas.addEventListener('wheel', e => {
-  e.preventDefault();
-  state.zoom = Math.max(0.65, Math.min(1.85, state.zoom - e.deltaY * 0.0008));
-}, { passive: false });
-$('btnResetCam').onclick = () => { state.yaw = 0.42; state.pitch = 0.34; state.zoom = 1.0; };
-
-// 2D crisp Before / After previews
-function drawPreview2D(id, isRaw) {
-  const c = $(id); const g = c.getContext('2d');
-  c.width = c.clientWidth || 200; c.height = c.clientHeight || 110;
-  const w = c.width, h = c.height, cy = h / 2;
-  g.fillStyle = '#c9d8e6'; g.fillRect(0, 0, w, h);
-  const drawBar = (x0, x1, dia, fill) => {
-    const rh = (dia / 30) * 28;
-    const grd = g.createLinearGradient(0, cy - rh, 0, cy + rh);
-    grd.addColorStop(0, '#f8fafc'); grd.addColorStop(0.5, fill); grd.addColorStop(1, '#64748b');
-    g.fillStyle = grd; g.strokeStyle = '#334155';
-    g.fillRect(x0, cy - rh, x1 - x0, rh * 2); g.strokeRect(x0, cy - rh, x1 - x0, rh * 2);
-  };
-  if (isRaw) {
-    drawBar(18, w - 18, 30, '#cbd5e1');
-  } else {
-    drawBar(18, 46, 30, '#cbd5e1');
-    drawBar(46, w * 0.55, state.odDone ? state.odDia : 30, '#cbd5e1');
-    drawBar(w * 0.55, w - (state.facingDone ? 24 : 18), state.stepDone ? state.stepDia : (state.odDone ? state.odDia : 30), '#cbd5e1');
-    if (state.drillDone) { g.fillStyle = '#0f172a'; g.fillRect(w - 30, cy - 5, 10, 10); }
-    if (state.threadDone) {
-      g.strokeStyle = '#334155';
-      for (let tx = w * 0.62; tx < w - 26; tx += 5) { g.beginPath(); g.moveTo(tx, cy - 18); g.lineTo(tx, cy + 18); g.stroke(); }
-    }
-  }
-}
-function drawAllPreviews() { drawPreview2D('prevBefore', true); drawPreview2D('prevAfter', false); }
-
-// Populate tables, ISG, Quiz
-$('tblTools').innerHTML = [
-  ['1','Dış çap tornalama kalemi','Dış çapı küçültür, silindirik yüzey oluşturur.'],
-  ['2','Alın tornalama kalemi','Parçanın uç yüzeyini düzeltir.'],
-  ['3','Pah kırma kalemi','Kenarları açıyla kırar, keskin köşeleri giderir.'],
-  ['4','Kanal açma kalemi','Dış yüzeyde kanal açar.'],
-  ['5','Kesme / koparma kalemi','Parçayı çubuktan ayırır.'],
-  ['6','Form kalemi','Özel profilli yüzeyler oluşturur.'],
-  ['7','İç çap tornalama kalemi','Deliği büyütür ve iç yüzeyi düzeltir.'],
-  ['8','İç kanal kalemi','Delik içinde kanal açar.'],
-  ['9','Dış vida kalemi','Mil üzerine vida dişi açar.'],
-  ['10','İç vida kalemi','Delik içine vida dişi açar.'],
-  ['11','Punta matkabı','Delme öncesi merkezleme yapar.'],
-  ['12','Matkap','Punta başlığından delik açar.'],
-  ['13','Rayba','Deliği hassas ölçüye getirir.'],
-  ['14','Tırtıl çekme takımı','Yüzeyde tutucu tırtıl deseni oluşturur.']
-].map(r => `<tr><td>${r[0]}</td><td><strong>${r[1]}</strong></td><td>${r[2]}</td></tr>`).join('');
-
-$('tblOps').innerHTML = OPS_DATA.map((o,i) => `<tr><td>${i+1}</td><td><strong>${o.name.replace(/^\d+\.\s*/,'')}</strong></td><td>${o.desc}</td></tr>`).join('');
-
-$('isgList').innerHTML = [
-  '1. İş parçası ve takımın sağlam bağlandığını kontrol edin.',
-  '2. Ayna anahtarını tezgâh çalıştırılmadan önce mutlaka çıkarın.',
-  '3. Dönen iş parçasına, aynaya veya takıma elle dokunmayın.',
-  '4. Talaşı elle almayın; tezgâh durunca fırça/kanca kullanın.',
-  '5. Dönen parçaya yaklaşırken eldiven takmayın, bol kıyafet giymeyin.',
-  '6. Göz koruyucu kullanın, siperliği kapatın.',
-  '7. Ölçme ve takım değişimini tezgâh tamamen durunca yapın.',
-  '8. Uzun parçaları punta veya destekle bağlayın.',
-  '9. Öğretmen gözetimi olmadan tezgâh çalıştırmayın.'
-].map(s => `<label style="display:flex;gap:8px;align-items:center;"><input type="checkbox"/><span>${s}</span></label>`).join('');
-
-const quizData = [
-  { q:'1. Dış çap tornalama kaleminin temel görevi nedir?', a:['Dış çapı küçültmek','Delik delmek'], ok:0 },
-  { q:'2. Alın tornalama hangi yüzeyi düzeltir?', a:['Uç / alın yüzeyini','Delik içini'], ok:0 },
-  { q:'3. Kanal kalemi ile kesme kalemi farkı?', a:['Kanal açar / parçayı ayırır','İkisi aynıdır'], ok:0 },
-  { q:'4. İç çap tornalama ne zaman yapılır?', a:['Deliği büyütmek için','Vida açmak için'], ok:0 },
-  { q:'5. Dış vida kalemi ne yapar?', a:['Mil üzerine diş açar','Pah kırar'], ok:0 },
-  { q:'6. Punta matkabı neden kullanılır?', a:['Merkezleme için','Tırtıl çekmek için'], ok:0 },
-  { q:'7. Raybalama işleminin amacı?', a:['Hassas delik elde etmek','Çap küçültmek'], ok:0 },
-  { q:'8. Tırtıl çekme ne kazandırır?', a:['Kavramayı artıran desen','Konik yüzey'], ok:0 },
-  { q:'9. Konik ile düz tornalama farkı?', a:['Konikte çap boy boyunca değişir','Fark yoktur'], ok:0 },
-  { q:'10. Ölçme öncesi neden tezgâh durdurulur?', a:['Kaptırma ve temas riskini önlemek için','Hız kazanmak için'], ok:0 }
-];
-$('quizBox').innerHTML = quizData.map((item, i) => `
-  <div class="quiz-q"><strong>${item.q}</strong>
-    ${item.a.map((opt, j) => `<label><input type="radio" name="q${i}" value="${j}"/><span>${opt}</span></label>`).join('')}
-  </div>`).join('');
-$('btnCheckQuiz').onclick = () => {
-  let sc = 0;
-  quizData.forEach((item, i) => {
-    const sel = document.querySelector(`input[name="q${i}"]:checked`);
-    if (sel && +sel.value === item.ok) sc++;
-  });
-  $('quizScore').textContent = `Puanınız: ${sc} / ${quizData.length}`;
-};
-
-// Tabs
-document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    $(`tab-${btn.dataset.tab}`).classList.add('active');
-  };
-});
-
-// Hidden teacher mode
-if (location.search.includes('admin=1')) $('adminBadge').classList.add('show');
-window.addEventListener('keydown', e => {
-  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') $('adminBadge').classList.toggle('show');
-});
-let fc = 0, ft;
-$('footerNote').onclick = () => {
-  fc++; clearTimeout(ft); ft = setTimeout(() => fc = 0, 700);
-  if (fc >= 3) { $('adminBadge').classList.toggle('show'); fc = 0; }
-};
-
-window.addEventListener('resize', drawAllPreviews);
-updateBadges();
-drawAllPreviews();
-renderStage();
-</script>
-</body>
-</html>
+    .seq-item.done { background: var(--ok-bg); border-color: #
