@@ -1,123 +1,407 @@
-<!DOCTYPE html>
+# v5 tek dosyalık HTML üretimi (dış bağımlılık yok)<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>3D Torna Tezgahı Eğitim Simülatörü (Çevrimdışı v4)</title>
+  <title>3D Torna &amp; CNC Eğitim Simülatörü (Çevrimdışı v5)</title>
   <style>
     :root {
-      --bg-page: #eef2f6;
-      --bg-card: #fdfcf9;
-      --bg-subtle: #e5eaf0;
-      --border: #cbd5e1;
-      --text: #0f172a;
-      --text-muted: #475569;
-      --stage-bg: #c6d7e6;
-      --accent: #1d4ed8;
-      --ok: #15803d;
-      --ok-bg: #dcfce7;
-      --warn: #b45309;
-      --danger: #b91c1c;
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #162032;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg-page);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
       color: var(--text);
-      font-size: 13px;
-      line-height: 1.4;
+      font-size: 12.5px;
       padding: 8px;
     }
-    .app { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    .app { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
     .topbar {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 9px 12px; display: flex; flex-wrap: wrap; align-items: center;
-      justify-content: space-between; gap: 8px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-badge {
-      width: 34px; height: 34px; border-radius: 8px; background: #1e3a5f; color: #fff;
-      font-weight: 800; display: grid; place-items: center; font-size: 16px;
-    }
-    .brand h1 { margin: 0; font-size: 15px; font-weight: 700; }
-    .brand small { color: var(--text-muted); font-size: 11px; }
-    .power-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .title h1 { margin: 0; font-size: 14px; }
+    .title small { color: var(--muted); font-size: 11px; }
+    .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     button, select {
-      font: inherit; font-weight: 600; border: 1px solid var(--border); border-radius: 8px;
-      padding: 7px 10px; background: #fff; color: var(--text); cursor: pointer;
+      font: inherit; font-weight: 600; border: 1px solid var(--border); border-radius: 7px;
+      padding: 6px 10px; background: var(--panel-2); color: var(--text); cursor: pointer;
     }
-    button:active { transform: scale(0.97); }
-    button.primary { background: var(--accent); color: #fff; border-color: #1e40af; }
-    button.ok { background: var(--ok); color: #fff; border-color: #166534; }
-    button.warn { background: var(--warn); color: #fff; border-color: #92400e; }
-    button.danger { background: var(--danger); color: #fff; border-color: #991b1b; }
-    button.soft { background: var(--bg-subtle); }
-    button.sm { padding: 4px 7px; font-size: 11px; }
+    button.ok { background: #15803d; border-color: #166534; }
+    button.warn { background: #b45309; border-color: #92400e; }
+    button.danger { background: #b91c1c; border-color: #991b1b; }
+    button.primary { background: #0284c7; border-color: #0369a1; }
 
-    .quick-strip {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 6px 8px; display: flex; gap: 6px; overflow-x: auto; align-items: center;
+    .workspace {
+      display: grid; grid-template-columns: 1.65fr 1fr; gap: 8px;
     }
-    .quick-strip label { font-size: 11px; font-weight: 700; color: #1e3a5f; white-space: nowrap; }
-    .q-btn { padding: 5px 9px; font-size: 11px; white-space: nowrap; border-radius: 7px; }
-    .q-btn.active { background: #1e3a5f; color: #fff; border-color: #1e3a5f; }
+    @media (max-width: 820px) { .workspace { grid-template-columns: 1fr; } }
 
-    .stage-wrap {
-      position: relative; width: 100%; height: 52dvh; min-height: 340px; max-height: 540px;
-      background: var(--stage-bg); border: 1px solid #9fb3c8; border-radius: 12px; overflow: hidden;
-      touch-action: none;
+    .vp-wrap {
+      position: relative; background: #0b1220; border: 1px solid var(--border); border-radius: 10px;
+      min-height: 350px; height: 52dvh; max-height: 520px; overflow: hidden; touch-action: none;
     }
-    #stage3d { width: 100%; height: 100%; display: block; }
-    .hud-top {
-      position: absolute; top: 8px; left: 8px; right: 8px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; pointer-events: none;
+    #vp { width: 100%; height: 100%; display: block; }
+    .dro {
+      position: absolute; top: 8px; left: 8px; display: flex; gap: 6px; flex-wrap: wrap;
     }
-    .hud-bottom {
-      position: absolute; bottom: 8px; left: 8px; right: 128px;
-      display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; pointer-events: none;
+    .chip {
+      background: rgba(15, 23, 42, 0.86); border: 1px solid #475569; border-radius: 6px;
+      padding: 4px 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
     }
-    .pill {
-      pointer-events: auto; background: rgba(253, 252, 249, 0.94);
-      border: 1px solid var(--border); border-radius: 999px;
-      padding: 4px 10px; font-size: 11px; font-weight: 600; color: var(--text);
-    }
-    .dpad {
-      position: absolute; right: 10px; bottom: 10px;
-      width: 116px; height: 116px; border-radius: 50%;
-      background: rgba(15, 23, 42, 0.24); backdrop-filter: blur(4px);
-      border: 1px solid rgba(255,255,255,0.6);
+    .chip b { color: var(--accent); }
+
+    .jog {
+      position: absolute; right: 10px; bottom: 10px; width: 114px; height: 114px;
+      border-radius: 50%; background: rgba(15, 23, 42, 0.72); border: 1px solid #64748b;
       display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
       gap: 3px; padding: 6px;
     }
-    .dpad button {
-      padding: 0; border-radius: 8px; font-size: 13px; font-weight: 800;
-      background: rgba(253, 252, 249, 0.94); color: #1e3a5f;
-      border: 1px solid #94a3b8; display: grid; place-items: center; user-select: none;
-    }
-    .dpad .center { background: #1e3a5f; color: #fff; font-size: 10px; border-radius: 50%; }
+    .jog button { padding: 0; font-size: 12px; border-radius: 7px; }
+    .jog .z0 { background: #0284c7; border-radius: 50%; font-size: 10px; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
+    .prog-panel {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .prog-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+    .gcode {
+      background: #090e1a; border: 1px solid #334155; border-radius: 8px; padding: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+      max-height: 245px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px;
+    }
+    .gline {
+      padding: 5px 7px; border-radius: 5px; display: flex; justify-content: space-between; gap: 6px;
+      border-left: 3px solid transparent;
+    }
+    .gline.active { background: rgba(56, 189, 248, 0.16); border-left-color: var(--accent); }
+    .gline.done { color: #86efac; border-left-color: var(--ok); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
     .card {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; display: flex; flex-direction: column; gap: 8px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; display: flex; flex-direction: column; gap: 7px;
     }
-    .card h2 {
-      margin: 0; font-size: 12.5px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.03em; color: #1e3a5f; display: flex; justify-content: space-between;
-      align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px;
+    .card h2 { margin: 0; font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+    .slider-row { display: grid; grid-template-columns: 115px 1fr 64px; gap: 8px; align-items: center; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn.active { background: #0284c7; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    th, td { border: 1px solid var(--border); padding: 5px 7px; text-align: left; }
+    th { background: var(--panel-2); }
+    .footer {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 12px; text-align: center; color: var(--muted); font-size: 11px; user-select: none;
     }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
-    .btn-row button { flex: 1 1 auto; font-size: 12px; padding: 7px 8px; }
-    .field { display: grid; grid-template-columns: 130px 1fr 64px; gap: 8px; align-items: center; font-size: 12px; }
-    .field input[type="range"] { width: 100%; }
-    .field .val { text-align: right; font-weight: 700; color: #1e3a5f; font-variant-numeric: tabular-nums; }
-    .seq-list { display: flex; flex-direction: column; gap: 5px; max-height: 230px; overflow-y: auto; }
-    .seq-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 6px 8px; font-size: 12px;
+    .admin-tag {
+      display: none; margin-top: 5px; padding: 3px 9px; border-radius: 999px;
+      background: #14532d; color: #bbf7d0; font-weight: 700;
     }
-    .seq-item.done { background: var(--ok-bg); border-color: #
+    .admin-tag.show { display: inline-block; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="title">
+      <h1>3D Torna &amp; CNC Eğitim Simülatörü</h1>
+      <small>Çevrimdışı v5 • Ø30 mm Çelik Mil • 14 İşlem Kuyruğu &amp; 1/20 mm Verniyer Kumpas</small>
+    </div>
+    <div class="row">
+      <button id="btnPower" class="danger">⏻ GÜÇ: KAPALI</button>
+      <button id="btnAuto" class="ok">▶ PROGRAMI ÇALIŞTIR</button>
+      <button id="btnStop" class="warn">■ DUR</button>
+      <button id="btnReset">↺ SIFIRLA</button>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="vp-wrap">
+      <canvas id="vp"></canvas>
+      <div class="dro">
+        <div class="chip"><b>X</b> <span id="droX">30.00</span></div>
+        <div class="chip"><b>Z</b> <span id="droZ">0.00</span></div>
+        <div class="chip"><b>Ø</b> <span id="droD">30.0</span> mm</div>
+        <div class="chip" id="droZero">Z=0: Bekliyor</div>
+      </div>
+      <div class="jog">
+        <div></div><button id="jUp">X−</button><div></div>
+        <button id="jLeft">Z−</button><button id="jZero" class="z0">Z=0</button><button id="jRight">Z+</button>
+        <div></div><button id="jDown">X+</button><div></div>
+      </div>
+    </div>
+
+    <div class="prog-panel">
+      <div class="prog-head">
+        <span>Program / İşlem Sırası</span>
+        <span id="progCount">0 / 7</span>
+      </div>
+      <div class="row">
+        <select id="selOp" style="flex:1;"></select>
+        <button id="btnAdd" class="primary">+ Ekle</button>
+      </div>
+      <div class="row">
+        <button id="btnStepOnce" class="ok" style="flex:1;">⏭ Tek Satır İşle</button>
+        <button id="btnPreset" style="flex:1;">7 Adımlı Mil</button>
+      </div>
+      <div class="gcode" id="gcodeList"></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Kurulum &amp; Sıfırlama</h2>
+      <div class="row">
+        <button id="btnChuck" class="primary">⚡ Parçayı Bağla &amp; Sık</button>
+        <button id="btnZero" class="ok">2c. Sıfırla (Dış Çap − Paso)</button>
+        <button id="btnPunta">Gezer Punta Daya</button>
+      </div>
+      <div class="slider-row"><span>Paso (mm)</span><input id="rngPaso" type="range" min="0.5" max="3" step="0.5" value="1"/><span id="valPaso">1.0</span></div>
+      <div class="slider-row"><span>Hedef Dış Çap</span><input id="rngOd" type="range" min="22" max="28" step="1" value="25"/><span id="valOd">Ø25</span></div>
+      <div class="slider-row"><span>Kademe Ø / Boy</span><input id="rngStep" type="range" min="14" max="23" step="1" value="20"/><span id="valStep">Ø20</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Verniyer Kumpas (1/20 mm)</h2>
+      <div class="row">
+        <button id="btnMeasure" class="primary">📏 Ölçüm Al &amp; Kaydet</button>
+        <button id="btnCopy">📋 Özeti Kopyala</button>
+      </div>
+      <div id="measureBox" class="chip" style="white-space:normal;">Henüz ölçüm alınmadı.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" data-t="tools">14 Kesici Takım</button>
+      <button class="tab-btn" data-t="ops">14 İşlem</button>
+      <button class="tab-btn" data-t="isg">İSG (9 Madde)</button>
+      <button class="tab-btn" data-t="quiz">Mini Quiz (10 Soru)</button>
+    </div>
+    <div id="t-tools" class="panel active"><table><thead><tr><th>#</th><th>Takım</th><th>Görev</th></tr></thead><tbody id="tblTools"></tbody></table></div>
+    <div id="t-ops" class="panel"><table><thead><tr><th>#</th><th>İşlem</th><th>Açıklama</th></tr></thead><tbody id="tblOps"></tbody></table></div>
+    <div id="t-isg" class="panel"><div id="isgBox"></div></div>
+    <div id="t-quiz" class="panel"><div id="quizBox"></div><button id="btnQuiz" class="primary">Kontrol Et</button><div id="quizOut" style="margin-top:6px;font-weight:700;"></div></div>
+  </div>
+
+  <div class="footer" id="footer">
+    Bu eğitim simülatörü Öğretmen <strong>Vedat Tuncer</strong> tarafından tasarlanmıştır. Eğitim amaçlıdır; gerçek tezgâh İSG kuralları ve öğretmen gözetiminin yerine geçmez.
+    <div><span id="adminTag" class="admin-tag">Öğretmen Modu Aktif • v5</span></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const OPS = [
+  { id:'facing',  code:'G01 Z0.0',   name:'Alın tornalama',     tool:'Alın kalemi',   desc:'Uç yüzeyi düzeltme' },
+  { id:'od',      code:'G71 U1.0',   name:'Boyuna tornalama',   tool:'Dış çap kalemi',desc:'Dış çapı küçültme' },
+  { id:'step',    code:'G01 X20.0',  name:'Kademeli tornalama', tool:'Dış çap kalemi',desc:'Omuz oluşturma' },
+  { id:'groove',  code:'G75 R1.0',   name:'Kanal açma',         tool:'Kanal kalemi',  desc:'Segman/yağ kanalı' },
+  { id:'chamfer', code:'G01 A45',    name:'Pah kırma',          tool:'Pah kalemi',    desc:'45° köşe kırma' },
+  { id:'thread',  code:'G76 P1.5',   name:'Dış vida açma',      tool:'Vida kalemi',   desc:'Mil ucuna diş açma' },
+  { id:'parting', code:'G01 X0.0',   name:'Parçayı ayırma',     tool:'Kesme kalemi',  desc:'Çubuktan ayırma' },
+  { id:'drill',   code:'G83 Z-15',   name:'Kör delik & havşa',  tool:'Matkap',        desc:'Merkez & delik' },
+  { id:'taper',   code:'G01 X24 Z-20',name:'Konik tornalama',   tool:'Dış çap kalemi',desc:'Konik yüzey' },
+  { id:'bore',    code:'G01 X14',    name:'İç çap tornalama',   tool:'İç çap kalemi', desc:'Delik büyütme' },
+  { id:'ream',    code:'G85 R0.2',   name:'Raybalama',          tool:'Rayba',         desc:'Hassas delik' },
+  { id:'inthread',code:'G76 I-1.2',  name:'İç vida açma',       tool:'İç vida kalemi',desc:'İç diş açma' },
+  { id:'knurl',   code:'G95 K0.8',   name:'Tırtıl çekme',      tool:'Tırtıl takımı', desc:'Tutucu desen' },
+  { id:'profile', code:'G02 R8.0',   name:'Profil / küresel',   tool:'Form kalemi',   desc:'Eğrisel profil' }
+];
+
+const st = {
+  power:false, zeroed:false, paso:1.0, od:25, stepD:20, rawD:30,
+  facing:false, odDone:false, stepDone:false, groove:false, chamfer:false, thread:false, drill:false,
+  x:30.0, z:0.0, spin:0, punta:false, activeIdx:0,
+  queue: ['facing','od','step','groove','chamfer','thread','drill'].map(op => ({ op, done:false }))
+};
+
+OPS.forEach(o => { const el = document.createElement('option'); el.value = o.id; el.textContent = `${o.name} (${o.code})`; $('selOp').appendChild(el); });
+
+function currentDia() { return st.stepDone ? st.stepD : (st.odDone ? st.od : st.rawD); }
+function syncDRO() {
+  $('droX').textContent = st.x.toFixed(2);
+  $('droZ').textContent = st.z.toFixed(2);
+  $('droD').textContent = currentDia().toFixed(1);
+  $('droZero').textContent = st.zeroed ? `Z=0 OK (−${st.paso.toFixed(1)} paso)` : 'Z=0: Bekliyor';
+  $('progCount').textContent = `${st.queue.filter(q=>q.done).length} / ${st.queue.length}`;
+}
+
+function renderProgram() {
+  $('gcodeList').innerHTML = st.queue.map((item, i) => {
+    const info = OPS.find(o => o.id === item.op);
+    const cls = item.done ? 'done' : (i === st.activeIdx ? 'active' : '');
+    return `<div class="gline ${cls}"><span><b>N${(i+1)*10}</b> ${info.code} — ${info.name}</span><span>${item.done ? '✓' : ''}</span></div>`;
+  }).join('');
+  syncDRO();
+}
+
+function runOp(opId) {
+  if (!st.power) return alert('Önce GÜÇ şalterini açın.');
+  st[opId] = true;
+  if (opId === 'od') st.odDone = true;
+  if (opId === 'step') st.stepDone = true;
+  if (opId === 'drill') st.punta = true;
+  st.zeroed = true;
+  st.x = currentDia() - st.paso;
+  st.z = -12.0;
+}
+
+function stepProgram() {
+  const idx = st.queue.findIndex(q => !q.done);
+  if (idx === -1) return;
+  st.activeIdx = idx;
+  runOp(st.queue[idx].op);
+  st.queue[idx].done = true;
+  st.activeIdx = Math.min(st.queue.length - 1, idx + 1);
+  renderProgram();
+}
+
+let autoTimer = null;
+$('btnPower').onclick = () => { st.power = !st.power; $('btnPower').textContent = st.power ? '⏻ GÜÇ: AÇIK' : '⏻ GÜÇ: KAPALI'; $('btnPower').className = st.power ? 'ok' : 'danger'; };
+$('btnAuto').onclick = () => {
+  if (!st.power) return alert('Önce GÜÇ şalterini açın.');
+  clearInterval(autoTimer);
+  autoTimer = setInterval(() => { stepProgram(); if (st.queue.every(q=>q.done)) clearInterval(autoTimer); }, 650);
+};
+$('btnStop').onclick = () => clearInterval(autoTimer);
+$('btnReset').onclick = () => {
+  clearInterval(autoTimer);
+  Object.assign(st, { facing:false, odDone:false, stepDone:false, groove:false, chamfer:false, thread:false, drill:false, zeroed:false, punta:false, x:30, z:0, activeIdx:0 });
+  st.queue.forEach(q => q.done = false);
+  renderProgram();
+};
+$('btnAdd').onclick = () => { st.queue.push({ op:$('selOp').value, done:false }); renderProgram(); };
+$('btnPreset').onclick = () => { st.queue = ['facing','od','step','groove','chamfer','thread','drill'].map(op => ({ op, done:false })); st.activeIdx = 0; renderProgram(); };
+$('btnStepOnce').onclick = stepProgram;
+$('btnChuck').onclick = () => { st.power = true; $('btnPower').textContent = '⏻ GÜÇ: AÇIK'; $('btnPower').className = 'ok'; };
+$('btnZero').onclick = () => { st.zeroed = true; st.z = 0; st.x = currentDia() - st.paso; syncDRO(); };
+$('btnPunta').onclick = () => { st.punta = !st.punta; };
+$('rngPaso').oninput = e => { st.paso = +e.target.value; $('valPaso').textContent = st.paso.toFixed(1); syncDRO(); };
+$('rngOd').oninput = e => { st.od = +e.target.value; $('valOd').textContent = `Ø${st.od}`; syncDRO(); };
+$('rngStep').oninput = e => { st.stepD = +e.target.value; $('valStep').textContent = `Ø${st.stepD}`; syncDRO(); };
+$('jLeft').onclick = () => { st.z -= 2; syncDRO(); };
+$('jRight').onclick = () => { st.z += 2; syncDRO(); };
+$('jUp').onclick = () => { st.x = Math.max(2, st.x - st.paso); syncDRO(); };
+$('jDown').onclick = () => { st.x = Math.min(36, st.x + st.paso); syncDRO(); };
+$('jZero').onclick = () => { st.zeroed = true; st.z = 0; st.x = currentDia() - st.paso; syncDRO(); };
+
+$('btnMeasure').onclick = () => {
+  const d = currentDia();
+  $('measureBox').textContent = `Verniyer (1/20 mm) → Dış/Kademe: Ø${d.toFixed(2)} mm | Paso: ${st.paso.toFixed(1)} mm | Vida: ${st.thread ? 'Açıldı' : 'Yok'} | Delik: ${st.drill ? 'Var' : 'Yok'}`;
+};
+$('btnCopy').onclick = () => navigator.clipboard?.writeText($('measureBox').textContent);
+
+const cv = $('vp'), ctx = cv.getContext('2d');
+function drawLathe() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const w = cv.clientWidth, h = Math.max(1, cv.clientHeight);
+  if (cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)) { cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#0b1220'; ctx.fillRect(0, 0, w, h);
+
+  // Grid
+  ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+  for (let gx = 0; gx < w; gx += 28) { ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,h); ctx.stroke(); }
+  for (let gy = 0; gy < h; gy += 28) { ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(w,gy); ctx.stroke(); }
+
+  const cy = h * 0.54, left = w * 0.14, right = w * 0.78;
+  // Bed
+  ctx.fillStyle = '#334155'; ctx.fillRect(left - 45, cy + 56, right - left + 135, 18);
+  // Headstock & Chuck
+  ctx.fillStyle = '#1e3a5f'; ctx.fillRect(left - 60, cy - 75, 78, 132);
+  ctx.fillStyle = '#64748b'; ctx.fillRect(left + 18, cy - 52, 42, 104);
+  for (let j = 0; j < 3; j++) {
+    const jy = cy - 42 + ((j * 34 + st.spin * 18) % 92);
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(left + 44, jy, 18, 12);
+  }
+
+  // Revolved shaft profile
+  const rRaw = 42, rOd = (st.odDone ? st.od/30 : 1) * rRaw, rStep = (st.stepDone ? st.stepD/30 : (st.odDone ? st.od/30 : 1)) * rRaw;
+  const grad = ctx.createLinearGradient(0, cy - rRaw, 0, cy + rRaw);
+  grad.addColorStop(0, '#475569'); grad.addColorStop(0.35, '#f8fafc'); grad.addColorStop(0.75, '#94a3b8'); grad.addColorStop(1, '#334155');
+  ctx.fillStyle = grad;
+  const endX = right - (st.facing ? 10 : 0);
+  ctx.beginPath();
+  ctx.moveTo(left + 60, cy - rRaw);
+  ctx.lineTo(left + 120, cy - rRaw);
+  ctx.lineTo(left + 120, cy - rOd);
+  ctx.lineTo(left + 250, cy - rOd);
+  ctx.lineTo(left + 250, cy - rStep);
+  ctx.lineTo(endX, cy - rStep);
+  ctx.lineTo(endX, cy + rStep);
+  ctx.lineTo(left + 250, cy + rStep);
+  ctx.lineTo(left + 250, cy + rOd);
+  ctx.lineTo(left + 120, cy + rOd);
+  ctx.lineTo(left + 120, cy + rRaw);
+  ctx.lineTo(left + 60, cy + rRaw);
+  ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.stroke();
+
+  if (st.groove) { ctx.fillStyle = '#0f172a'; ctx.fillRect(left + 185, cy - rOd, 12, rOd * 2); }
+  if (st.thread) {
+    ctx.strokeStyle = '#0f172a';
+    for (let tx = left + 260; tx < endX - 6; tx += 8) { ctx.beginPath(); ctx.moveTo(tx, cy - rStep); ctx.lineTo(tx, cy + rStep); ctx.stroke(); }
+  }
+  if (st.drill) { ctx.fillStyle = '#020617'; ctx.fillRect(endX - 28, cy - 10, 28, 20); }
+
+  // Tailstock
+  const tx = st.punta ? right + 4 : right + 54;
+  ctx.fillStyle = '#2d5a43'; ctx.fillRect(tx, cy - 42, 72, 98);
+
+  // Tool turret & insert
+  const tipX = endX + st.z * 2.2, tipY = cy + (currentDia() - st.x) * 1.4;
+  ctx.fillStyle = '#0f766e'; ctx.fillRect(tipX + 12, tipY + 24, 58, 34);
+  ctx.fillStyle = st.zeroed ? '#22c55e' : '#f59e0b';
+  ctx.beginPath(); ctx.moveTo(tipX, tipY); ctx.lineTo(tipX + 16, tipY - 7); ctx.lineTo(tipX + 16, tipY + 7); ctx.closePath(); ctx.fill();
+
+  if (st.power) st.spin += 0.35;
+  requestAnimationFrame(drawLathe);
+}
+
+$('tblTools').innerHTML = OPS.map((o,i)=>`<tr><td>${i+1}</td><td>${o.tool}</td><td>${o.desc}</td></tr>`).join('');
+$('tblOps').innerHTML = OPS.map((o,i)=>`<tr><td>${i+1}</td><td>${o.name}</td><td>${o.desc}</td></tr>`).join('');
+$('isgBox').innerHTML = [
+  'Ayna anahtarını çıkarın','Göz koruyucu kullanın','Dönen parçaya eldivenle yaklaşmayın',
+  'Talaşı fırça/kanca ile alın','Siperliği kapatın','Ölçümü tezgâh durunca yapın',
+  'Bağlantıları kontrol edin','Uzun milleri puntayla destekleyin','Öğretmen gözetiminde çalışın'
+].map((s,i)=>`<div><input type="checkbox"/> ${i+1}. ${s}</div>`).join('');
+
+const QZ = [
+  ['Dış çap kalemi ne yapar?','Çap küçültür',0],['Alın tornalama nereyi düzeltir?','Uç yüzeyi',0],
+  ['Kanal ve kesme farkı?','Kanal açar / ayırır',0],['İç çap tornalama amacı?','Delik büyütme',0],
+  ['Dış vida kalemi görevi?','Diş açma',0],['Punta matkabı ne içindir?','Merkezleme',0],
+  ['Raybalama amacı?','Hassas delik',0],['Tırtıl ne sağlar?','Tutunma',0],
+  ['Konik tornalama farkı?','Çap değişir',0],['Ölçme öncesi kural?','Tezgâhı durdur',0]
+];
+$('quizBox').innerHTML = QZ.map((q,i)=>`<div style="margin-bottom:5px;"><b>${i+1}. ${q[0]}</b> <label><input type="radio" name="q${i}" value="0"/> ${q[1]}</label> <label><input type="radio" name="q${i}" value="1"/> Diğer</label></div>`).join('');
+$('btnQuiz').onclick = () => {
+  let s=0; QZ.forEach((q,i)=>{ const c=document.querySelector(`input[name="q${i}"]:checked`); if(c && +c.value===q[2]) s++; });
+  $('quizOut').textContent = `Puan: ${s} / ${QZ.length}`;
+};
+document.querySelectorAll('.tab-btn').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); $(`t-${b.dataset.t}`).classList.add('active');
+});
+let fc=0, ft;
+$('footer').onclick=()=>{ fc++; clearTimeout(ft); ft=setTimeout(()=>fc=0,700); if(fc>=3){ $('adminTag').classList.toggle('show'); fc=0; } };
+renderProgram(); drawLathe();
+</script>
+</body>
+</html>
