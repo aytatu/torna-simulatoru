@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>3D Torna Tezgahı Eğitim Simülatörü (v7)</title>
+  <title>3D Torna Tezgahı Eğitim Simülatörü (Kameralı 3D v8)</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #162033;
-      --card-2: #1e293b;
-      --border: #334155;
+      --bg: #0b111c;
+      --card: #131d2e;
+      --card-2: #1c2940;
+      --border: #2c3e5c;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
@@ -28,7 +28,7 @@
       font-size: 13px;
       padding: 8px;
     }
-    .app { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+    .app { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
     .topbar, .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -47,29 +47,64 @@
     button.warn { background: #b45309; border-color: #92400e; }
     button.danger { background: #b91c1c; border-color: #991b1b; }
     button.primary { background: #0284c7; border-color: #0369a1; }
-    .layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 8px; }
-    @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+    button.active-cam { background: #0ea5e9; color: #061220; border-color: #7dd3fc; }
+
+    .layout { display: grid; grid-template-columns: 1.7fr 1fr; gap: 8px; }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
     .stage-box {
-      position: relative; background: #09111e; border: 1px solid var(--border);
-      border-radius: 12px; overflow: hidden; min-height: 350px; height: 52dvh; max-height: 520px;
+      position: relative;
+      background: radial-gradient(circle at 50% 35%, #1e334d, #09101b 75%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      min-height: 380px;
+      height: 56dvh;
+      max-height: 560px;
       touch-action: none;
     }
-    #scene { width: 100%; height: 100%; display: block; }
-    .hud {
-      position: absolute; top: 8px; left: 8px; display: flex; flex-wrap: wrap; gap: 6px;
+    #scene { width: 100%; height: 100%; display: block; cursor: grab; }
+    #scene:active { cursor: grabbing; }
+
+    .hud-top {
+      position: absolute; top: 8px; left: 8px; right: 8px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px;
+      pointer-events: none;
     }
+    .hud-group { display: flex; flex-wrap: wrap; gap: 5px; pointer-events: auto; }
     .tag {
-      background: rgba(15, 23, 42, 0.88); border: 1px solid #475569; border-radius: 999px;
-      padding: 4px 10px; font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(9, 16, 27, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.38);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: nowrap;
     }
+    .cam-bar {
+      position: absolute; left: 8px; bottom: 8px;
+      display: flex; flex-wrap: wrap; gap: 5px;
+    }
+    .cam-bar button { padding: 5px 8px; font-size: 11px; background: rgba(15, 23, 42, 0.88); }
+
     .dpad {
-      position: absolute; right: 10px; bottom: 10px; width: 116px; height: 116px; border-radius: 50%;
-      background: rgba(15, 23, 42, 0.78); border: 1px solid #64748b;
+      position: absolute; right: 10px; bottom: 10px;
+      width: 118px; height: 118px; border-radius: 50%;
+      background: rgba(9, 16, 27, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.55);
       display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
       gap: 3px; padding: 6px;
     }
     .dpad button { padding: 0; font-size: 12px; border-radius: 8px; }
     .dpad .z0 { background: #0284c7; border-radius: 50%; font-size: 10px; }
+
+    .queue { display: flex; flex-direction: column; gap: 5px; max-height: 230px; overflow-y: auto; margin-top: 8px; }
+    .q-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #0b1322; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 12px;
+    }
+    .q-item.done { border-color: #16a34a; background: rgba(21, 128, 61, 0.18); }
+    .slider-row { display: grid; grid-template-columns: 110px 1fr 62px; gap: 8px; align-items: center; margin-top: 7px; }
     .ops-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
     @media (max-width: 720px) { .ops-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .op-card {
@@ -77,14 +112,7 @@
       padding: 6px; text-align: center; cursor: pointer;
     }
     .op-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-    .op-card canvas { width: 100%; height: 78px; display: block; }
-    .queue { display: flex; flex-direction: column; gap: 5px; max-height: 240px; overflow-y: auto; margin-top: 8px; }
-    .q-item {
-      display: flex; justify-content: space-between; align-items: center;
-      background: #0b1322; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 12px;
-    }
-    .q-item.done { border-color: #16a34a; background: rgba(21, 128, 61, 0.18); }
-    .slider-row { display: grid; grid-template-columns: 112px 1fr 62px; gap: 8px; align-items: center; margin-top: 6px; }
+    .op-card canvas { width: 100%; height: 74px; display: block; }
     .footer { text-align: center; color: var(--muted); font-size: 11.5px; padding: 8px; }
   </style>
 </head>
@@ -93,7 +121,7 @@
   <div class="topbar">
     <div>
       <h1>3D Torna Tezgahı Eğitim Simülatörü</h1>
-      <small>Çevrimdışı v7 • Ø30 mm Mil • Animasyonlu Paso &amp; Gezer Punta</small>
+      <small>Çevrimdışı v8 • Kameralı 3D Görünüm • Ø30 mm Mil &amp; 14 İşlem</small>
     </div>
     <div class="row">
       <button id="btnPower" class="danger">⏻ GÜÇ: KAPALI</button>
@@ -106,13 +134,26 @@
   <div class="layout">
     <div class="stage-box">
       <canvas id="scene"></canvas>
-      <div class="hud">
-        <span class="tag" id="hudPos">X: 30.00 • Z: 0.00</span>
-        <span class="tag" id="hudDia">Ø30.0 mm</span>
-        <span class="tag" id="hudZero">Z=0 Bekliyor</span>
-        <span class="tag" id="hudState">Hazır</span>
+      <div class="hud-top">
+        <div class="hud-group">
+          <span class="tag" id="hudPos">X: 30.00 • Z: 0.00</span>
+          <span class="tag" id="hudDia">Ø30.0 mm</span>
+          <span class="tag" id="hudZero">Z=0 Bekliyor</span>
+        </div>
+        <div class="hud-group">
+          <span class="tag" id="hudState">Hazır</span>
+        </div>
       </div>
-      <div class="dpad">
+
+      <div class="cam-bar">
+        <button data-cam="iso" class="active-cam">🎥 Genel 3D</button>
+        <button data-cam="tool">🔍 Takım &amp; Uç</button>
+        <button data-cam="top">📐 Üst Bakış</button>
+        <button id="btnZoomIn">＋</button>
+        <button id="btnZoomOut">－</button>
+      </div>
+
+      <div class="dpad" aria-label="Suport Yön Tuşları">
         <div></div><button id="dpUp">X−</button><div></div>
         <button id="dpLeft">Z−</button><button id="dpZero" class="z0">Z=0</button><button id="dpRight">Z+</button>
         <div></div><button id="dpDown">X+</button><div></div>
@@ -148,7 +189,7 @@
   </div>
 
   <div class="card">
-    <div style="margin-bottom:8px;"><strong>Temel Torna İşlemleri Kesitleri (Tıkla &amp; Seç)</strong></div>
+    <div style="margin-bottom:8px;"><strong>Temel Kesit Referansları (Tıkla &amp; Seç)</strong></div>
     <div class="ops-grid" id="opsCards"></div>
   </div>
 
@@ -181,6 +222,7 @@ const st = {
   facing:false, od:false, step:false, groove:false, chamfer:false, thread:false, drill:false,
   x:30, z:0, spin:0, selected:'facing',
   anim:null, chips:[],
+  camYaw: -0.52, camPitch: 0.34, camDist: 9.6, targetX: 0.4,
   queue:['facing','od','step','groove','chamfer','thread','drill'].map(op => ({ op, done:false }))
 };
 
@@ -194,7 +236,7 @@ const CARD_OPS = ['facing','od','groove','chamfer'];
 $('opsCards').innerHTML = CARD_OPS.map(id => {
   const o = OPS.find(x => x.id === id);
   return `<div class="op-card ${id===st.selected?'active':''}" data-id="${id}">
-    <canvas id="c_${id}" width="190" height="78"></canvas>
+    <canvas id="c_${id}" width="190" height="74"></canvas>
     <div style="font-size:11.5px;font-weight:700;margin-top:4px;">${o.name}</div>
   </div>`;
 }).join('');
@@ -202,25 +244,20 @@ $('opsCards').innerHTML = CARD_OPS.map(id => {
 function drawOpCard(id) {
   const c = $('c_' + id), g = c.getContext('2d');
   g.clearRect(0,0,c.width,c.height);
-  g.fillStyle = '#0f172a'; g.fillRect(0,0,c.width,c.height);
+  g.fillStyle = '#0b1322'; g.fillRect(0,0,c.width,c.height);
   g.strokeStyle = '#e2e8f0'; g.fillStyle = '#475569'; g.lineWidth = 1.6;
-  const cy = 40;
   if (id === 'facing') {
-    // Dolu silindirik kesit + sağ alın pasosu oku
-    g.fillRect(16, 16, 114, 48); g.strokeRect(16, 16, 114, 48);
-    g.strokeStyle = '#38bdf8'; g.beginPath(); g.moveTo(162, 54); g.lineTo(134, 54); g.stroke();
-    g.fillStyle = '#38bdf8'; g.beginPath(); g.moveTo(134,54); g.lineTo(143,49); g.lineTo(143,59); g.closePath(); g.fill();
+    g.fillRect(16, 15, 114, 46); g.strokeRect(16, 15, 114, 46);
+    g.strokeStyle = '#38bdf8'; g.beginPath(); g.moveTo(160, 52); g.lineTo(134, 52); g.stroke();
   } else if (id === 'od') {
-    g.fillRect(16, 14, 70, 52); g.fillRect(86, 22, 58, 36);
-    g.strokeRect(16, 14, 70, 52); g.strokeRect(86, 22, 58, 36);
-    g.fillStyle = '#38bdf8'; g.beginPath(); g.moveTo(86,70); g.lineTo(98,58); g.lineTo(110,70); g.closePath(); g.fill();
+    g.fillRect(16, 13, 70, 50); g.fillRect(86, 21, 58, 34);
+    g.strokeRect(16, 13, 70, 50); g.strokeRect(86, 21, 58, 34);
   } else if (id === 'groove') {
-    g.fillRect(16, 16, 132, 48); g.fillStyle = '#0f172a'; g.fillRect(78, 16, 20, 22);
-    g.fillStyle = '#38bdf8'; g.fillRect(84, 38, 8, 24);
+    g.fillRect(16, 15, 132, 46); g.fillStyle = '#0b1322'; g.fillRect(78, 15, 20, 21);
+    g.fillStyle = '#38bdf8'; g.fillRect(84, 36, 8, 23);
   } else {
-    g.beginPath(); g.moveTo(16,16); g.lineTo(108,16); g.lineTo(142,40); g.lineTo(108,64); g.lineTo(16,64); g.closePath();
+    g.beginPath(); g.moveTo(16,15); g.lineTo(108,15); g.lineTo(142,38); g.lineTo(108,61); g.lineTo(16,61); g.closePath();
     g.fill(); g.stroke();
-    g.fillStyle = '#38bdf8'; g.beginPath(); g.moveTo(126,69); g.lineTo(138,51); g.lineTo(150,69); g.closePath(); g.fill();
   }
 }
 CARD_OPS.forEach(drawOpCard);
@@ -245,22 +282,16 @@ function syncHUD(stateText) {
   }).join('');
 }
 
-function spawnChips(x, y) {
+function spawnChips(wx, wy, wz) {
   for (let i = 0; i < 6; i++) {
     st.chips.push({
-      x, y,
-      vx: (Math.random() - 0.5) * 2.2,
-      vy: -1.4 - Math.random() * 2.4,
+      x: wx, y: wy, z: wz,
+      vx: (Math.random() - 0.5) * 0.08,
+      vy: 0.04 + Math.random() * 0.08,
+      vz: 0.04 + Math.random() * 0.08,
       life: 1.0
     });
   }
-}
-
-function startOpAnim(opId, onDone) {
-  if (!st.power) { alert('Önce GÜÇ şalterini açın.'); return; }
-  st.zeroed = true;
-  st.anim = { opId, t: 0, onDone };
-  syncHUD('İşleniyor: ' + OPS.find(o => o.id === opId).name);
 }
 
 function finishOp(opId) {
@@ -272,14 +303,18 @@ function finishOp(opId) {
   syncHUD('Tamamlandı');
 }
 
+function startOpAnim(opId, onDone) {
+  if (!st.power) { alert('Önce GÜÇ şalterini açın.'); return; }
+  st.zeroed = true;
+  st.anim = { opId, t: 0, onDone };
+  syncHUD('İşleniyor: ' + OPS.find(o => o.id === opId).name);
+}
+
 function stepQueue() {
   if (st.anim) return;
   const idx = st.queue.findIndex(q => !q.done);
   if (idx === -1) { syncHUD('Kuyruk Bitti'); return; }
-  startOpAnim(st.queue[idx].op, () => {
-    st.queue[idx].done = true;
-    syncHUD();
-  });
+  startOpAnim(st.queue[idx].op, () => { st.queue[idx].done = true; syncHUD(); });
 }
 
 let timer = null;
@@ -287,7 +322,7 @@ $('btnPower').onclick = () => {
   st.power = !st.power;
   $('btnPower').textContent = st.power ? '⏻ GÜÇ: AÇIK' : '⏻ GÜÇ: KAPALI';
   $('btnPower').className = st.power ? 'ok' : 'danger';
-  syncHUD(st.power ? 'Fener Mili Döner' : 'Durdu');
+  syncHUD(st.power ? 'Ayna Döner' : 'Durdu');
 };
 $('btnAuto').onclick = () => {
   if (!st.power) { alert('Önce GÜÇ şalterini açın.'); return; }
@@ -296,7 +331,7 @@ $('btnAuto').onclick = () => {
     if (st.anim) return;
     if (st.queue.every(q => q.done)) { clearInterval(timer); syncHUD('Kuyruk Bitti'); return; }
     stepQueue();
-  }, 280);
+  }, 260);
 };
 $('btnStop').onclick = () => { clearInterval(timer); st.anim = null; syncHUD('Durduruldu'); };
 $('btnReset').onclick = () => {
@@ -310,15 +345,104 @@ $('btnPreset').onclick = () => { st.queue = ['facing','od','step','groove','cham
 $('btnStep').onclick = stepQueue;
 $('rngPaso').oninput = e => { st.paso = +e.target.value; $('valPaso').textContent = st.paso.toFixed(1); syncHUD(); };
 $('dpZero').onclick = () => { st.zeroed = true; st.z = 0; st.x = st.dia - st.paso; syncHUD('Z=0 Sıfırlandı'); };
-$('dpLeft').onclick = () => { st.z -= 2; if (st.power) spawnChips(360, 210); syncHUD(); };
+$('dpLeft').onclick = () => { st.z -= 2; if (st.power) spawnChips(1.2, 0.55, 0.65); syncHUD(); };
 $('dpRight').onclick = () => { st.z += 2; syncHUD(); };
-$('dpUp').onclick = () => { st.x = Math.max(2, st.x - st.paso); if (st.power) spawnChips(360, 210); syncHUD(); };
+$('dpUp').onclick = () => { st.x = Math.max(2, st.x - st.paso); if (st.power) spawnChips(1.2, 0.55, 0.65); syncHUD(); };
 $('dpDown').onclick = () => { st.x = Math.min(35, st.x + st.paso); syncHUD(); };
 $('btnMeasure').onclick = () => {
   $('measureTxt').textContent = `Verniyer (1/20 mm) → Ölçülen Çap: Ø${st.dia.toFixed(2)} mm | Paso: ${st.paso.toFixed(1)} mm | Vida: ${st.thread?'Var':'Yok'}`;
 };
 
+document.querySelectorAll('.cam-bar button[data-cam]').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.cam-bar button[data-cam]').forEach(b => b.classList.remove('active-cam'));
+    btn.classList.add('active-cam');
+    if (btn.dataset.cam === 'iso') { st.camYaw = -0.52; st.camPitch = 0.34; st.camDist = 9.6; st.targetX = 0.4; }
+    if (btn.dataset.cam === 'tool') { st.camYaw = -0.34; st.camPitch = 0.24; st.camDist = 5.4; st.targetX = 0.9; }
+    if (btn.dataset.cam === 'top') { st.camYaw = -0.18; st.camPitch = 1.18; st.camDist = 9.2; st.targetX = 0.3; }
+  };
+});
+$('btnZoomIn').onclick = () => { st.camDist = Math.max(4.4, st.camDist - 1.1); };
+$('btnZoomOut').onclick = () => { st.camDist = Math.min(14.5, st.camDist + 1.1); };
+
+// ======== PURE 3D CAMERA ENGINE ========
 const cv = $('scene'), ctx = cv.getContext('2d');
+let dragging = false, lastX = 0, lastY = 0;
+cv.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+window.addEventListener('pointerup', () => dragging = false);
+window.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  st.camYaw += (e.clientX - lastX) * 0.008;
+  st.camPitch = Math.max(0.08, Math.min(1.38, st.camPitch + (e.clientY - lastY) * 0.008));
+  lastX = e.clientX; lastY = e.clientY;
+});
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  st.camDist = Math.max(4.4, Math.min(14.5, st.camDist + e.deltaY * 0.006));
+}, { passive: false });
+
+const LIGHT = normalize([0.45, 0.82, 0.35]);
+function normalize(v) { const l = Math.hypot(v[0],v[1],v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; }
+function dot(a,b) { return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; }
+
+function project3D(x, y, z, w, h) {
+  const cy = Math.cos(st.camYaw), sy = Math.sin(st.camYaw);
+  const cp = Math.cos(st.camPitch), sp = Math.sin(st.camPitch);
+  const dx = x - st.targetX;
+  const x1 = dx * cy - z * sy;
+  const z1 = dx * sy + z * cy;
+  const y2 = y * cp - z1 * sp;
+  const z2 = y * sp + z1 * cp + st.camDist;
+  const f = Math.min(w, h) * 0.85;
+  return { sx: w * 0.5 + (x1 * f) / Math.max(1.2, z2), sy: h * 0.52 - (y2 * f) / Math.max(1.2, z2), depth: z2 };
+}
+
+function shadeRGB(rgb, n) {
+  const d = Math.max(0.28, Math.min(1.25, 0.42 + 0.72 * Math.max(0, dot(n, LIGHT))));
+  return `rgb(${Math.min(255,Math.round(rgb[0]*d))},${Math.min(255,Math.round(rgb[1]*d))},${Math.min(255,Math.round(rgb[2]*d))})`;
+}
+
+function pushBox(list, x0, x1, y0, y1, z0, z1, rgb) {
+  const v = [
+    [x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],
+    [x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]
+  ];
+  const faces = [
+    { idx:[0,3,2,1], n:[0,0,-1] }, { idx:[4,5,6,7], n:[0,0,1] },
+    { idx:[0,1,5,4], n:[0,-1,0] }, { idx:[2,3,7,6], n:[0,1,0] },
+    { idx:[0,4,7,3], n:[-1,0,0] }, { idx:[1,2,6,5], n:[1,0,0] }
+  ];
+  faces.forEach(f => {
+    const pts = f.idx.map(i => v[i]);
+    const mid = [(pts[0][0]+pts[2][0])*0.5,(pts[0][1]+pts[2][1])*0.5,(pts[0][2]+pts[2][2])*0.5];
+    const pMid = project3D(mid[0], mid[1], mid[2], 1, 1);
+    list.push({ depth: pMid.depth, pts, color: shadeRGB(rgb, f.n) });
+  });
+}
+
+function pushCylinder(list, x0, x1, r, cy, rgb, segs = 18, spinOffset = 0) {
+  for (let i = 0; i < segs; i++) {
+    const a0 = (i / segs) * Math.PI * 2 + spinOffset;
+    const a1 = ((i + 1) / segs) * Math.PI * 2 + spinOffset;
+    const z0 = Math.cos(a0) * r, y0 = cy + Math.sin(a0) * r;
+    const z1 = Math.cos(a1) * r, y1 = cy + Math.sin(a1) * r;
+    const n = normalize([0, Math.sin((a0+a1)*0.5), Math.cos((a0+a1)*0.5)]);
+    const pts = [[x0,y0,z0],[x1,y0,z0],[x1,y1,z1],[x0,y1,z1]];
+    const pMid = project3D((x0+x1)*0.5, (y0+y1)*0.5, (z0+z1)*0.5, 1, 1);
+    list.push({ depth: pMid.depth, pts, color: shadeRGB(rgb, n) });
+  }
+}
+
+function drawLabel(x, y, z, text, w, h) {
+  const p = project3D(x, y, z, w, h);
+  ctx.font = '600 11px -apple-system, sans-serif';
+  const pad = 5, tw = ctx.measureText(text).width;
+  ctx.fillStyle = 'rgba(9,16,27,0.78)';
+  ctx.fillRect(p.sx - tw/2 - pad, p.sy - 18, tw + pad*2, 17);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillText(text, p.sx - tw/2, p.sy - 6);
+}
+
 function render() {
   const dpr = Math.min(devicePixelRatio || 1, 2);
   const w = cv.clientWidth, h = Math.max(1, cv.clientHeight);
@@ -326,75 +450,93 @@ function render() {
     cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
   }
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.fillStyle = '#09111e'; ctx.fillRect(0,0,w,h);
+  ctx.clearRect(0,0,w,h);
 
-  // Sol üst teknik X/Z ve açı referansı (α, β, γ, f)
-  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.4;
-  ctx.beginPath(); ctx.moveTo(22, 92); ctx.lineTo(22, 62); ctx.moveTo(22, 92); ctx.lineTo(54, 92); ctx.stroke();
-  ctx.fillStyle = '#f8fafc'; ctx.font = '11px ui-monospace, monospace';
-  ctx.fillText('X', 18, 58); ctx.fillText('Z', 58, 96);
-  ctx.fillStyle = '#94a3b8'; ctx.fillText('α β γ • f', 14, 114);
+  const polys = [];
+  // Atölye zemini & prizmatik kızaklar
+  pushBox(polys, -4.6, 4.6, -1.55, -1.25, -1.25, 1.25, [51,65,85]);
+  pushBox(polys, -4.4, 4.4, -1.25, -1.04, -0.95, -0.58, [148,163,184]);
+  pushBox(polys, -4.4, 4.4, -1.25, -1.04, 0.58, 0.95, [148,163,184]);
 
-  const cy = h * 0.56, bedY = cy + 54;
-  // Kızak (Bed)
-  ctx.fillStyle = '#334155'; ctx.fillRect(w*0.08, bedY, w*0.84, 18);
-  // Fener mili ve ayna
-  ctx.fillStyle = '#1e3a5f'; ctx.fillRect(w*0.08, cy-72, 74, 126);
-  ctx.fillStyle = '#64748b'; ctx.fillRect(w*0.08+74, cy-46, 38, 92);
-  ctx.fillStyle = '#e2e8f0'; ctx.font = '11px sans-serif';
-  ctx.fillText('Ayna', w*0.08+76, cy-54);
+  // Fener mili (Headstock)
+  pushBox(polys, -4.3, -2.15, -1.04, 1.38, -1.05, 1.05, [30,64,104]);
+  pushBox(polys, -3.9, -2.35, 1.38, 1.66, -0.78, 0.78, [45,90,140]);
 
-  // İş parçası
-  const r = (st.dia / 30) * 36;
-  const barX = w*0.08+112, barW = w*0.44 - (st.facing ? 8 : 0);
-  const grad = ctx.createLinearGradient(0, cy-r, 0, cy+r);
-  grad.addColorStop(0,'#64748b'); grad.addColorStop(0.35,'#f8fafc'); grad.addColorStop(0.8,'#94a3b8'); grad.addColorStop(1,'#334155');
-  ctx.fillStyle = grad; ctx.fillRect(barX, cy-r, barW, r*2);
-  ctx.fillText('İş Parçası', barX + 10, cy - r - 8);
-
-  if (st.groove) { ctx.fillStyle = '#09111e'; ctx.fillRect(barX+110, cy-r, 12, r*2); }
-  if (st.thread) {
-    ctx.strokeStyle = '#0f172a';
-    for (let tx = barX+155; tx < barX+barW-10; tx += 7) { ctx.beginPath(); ctx.moveTo(tx, cy-r); ctx.lineTo(tx, cy+r); ctx.stroke(); }
+  // 3 Çeneli Ayna
+  pushCylinder(polys, -2.15, -1.42, 1.18, 0.35, [120,134,152], 20, st.spin);
+  for (let j = 0; j < 3; j++) {
+    const a = st.spin + (j * Math.PI * 2) / 3;
+    const jz = Math.cos(a) * 0.65, jy = 0.35 + Math.sin(a) * 0.65;
+    pushBox(polys, -1.42, -0.92, jy - 0.16, jy + 0.16, jz - 0.16, jz + 0.16, [190,48,48]);
   }
 
-  // Gezer punta
-  ctx.fillStyle = '#2d5a43'; ctx.fillRect(w*0.76, cy-38, 66, 92);
-  ctx.fillStyle = '#bbf7d0'; ctx.fillText('Gezer Punta', w*0.75, cy-46);
+  // İş parçası (Ø30 mm -> işlenmiş kademeler)
+  const rRaw = 0.52;
+  const rOd = (st.dia / 30) * rRaw;
+  const endX = 2.08 - (st.facing ? 0.12 : 0);
+  pushCylinder(polys, -1.05, -0.25, rRaw, 0.35, [203,213,225], 20, st.spin);
+  pushCylinder(polys, -0.25, 1.05, rOd, 0.35, [218,226,236], 20, st.spin);
+  if (st.groove) pushCylinder(polys, 0.36, 0.52, rOd * 0.74, 0.35, [30,41,59], 16, st.spin);
+  pushCylinder(polys, 1.05, endX, st.step ? rOd * 0.82 : rOd, 0.35, [226,232,240], 20, st.spin);
+  if (st.thread) pushCylinder(polys, 1.15, endX - 0.04, rOd * 0.86, 0.35, [148,163,184], 12, st.spin);
 
   // Animasyon ilerlemesi
-  let travelZ = st.z;
+  let travelZ = st.z * 0.035;
   if (st.anim) {
     st.anim.t += 0.035;
-    travelZ = -st.anim.t * 28;
-    if (st.power && Math.random() < 0.7) spawnChips(barX + barW + travelZ * 1.4, cy + r);
+    travelZ = -st.anim.t * 1.15;
+    if (st.power && Math.random() < 0.75) spawnChips(endX + travelZ, 0.35 + rOd, 0.05);
     if (st.anim.t >= 1) {
-      const doneCb = st.anim.onDone;
-      const opId = st.anim.opId;
-      st.anim = null;
-      finishOp(opId);
-      if (doneCb) doneCb();
+      const cb = st.anim.onDone, opId = st.anim.opId;
+      st.anim = null; finishOp(opId); if (cb) cb();
     }
   }
 
-  // Kesici takım
-  const tx = barX + barW + travelZ * 1.4, ty = cy + r + 8;
-  ctx.fillStyle = '#0f766e'; ctx.fillRect(tx+8, ty+14, 48, 28);
-  ctx.fillStyle = st.zeroed ? '#22c55e' : '#f59e0b';
-  ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx+14, ty-6); ctx.lineTo(tx+14, ty+6); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#e2e8f0'; ctx.fillText('Kesici Takım', tx-18, ty+56);
+  // Araba, taret ve kesici takım
+  const carX = endX + travelZ;
+  pushBox(polys, carX - 0.78, carX + 0.78, -1.04, -0.25, 0.68, 1.15, [38,68,98]);
+  pushBox(polys, carX - 0.36, carX + 0.36, -0.25, 0.24, 0.62, 1.24, [15,118,110]);
+  pushBox(polys, carX - 0.14, carX + 0.14, 0.24, 0.36, 0.18, 0.92, [37,99,235]);
+  const tipRgb = st.zeroed ? [34,197,94] : [245,158,11];
+  pushBox(polys, carX - 0.08, carX + 0.08, 0.30, 0.42, 0.02, 0.22, tipRgb);
+
+  // Gezer punta (Tailstock)
+  pushBox(polys, 3.15, 4.35, -1.04, 0.92, -0.78, 0.78, [61,112,86]);
+  pushCylinder(polys, 2.52, 3.15, 0.16, 0.35, [226,232,240], 14);
 
   // Talaş parçacıkları
   st.chips = st.chips.filter(p => p.life > 0);
   st.chips.forEach(p => {
-    ctx.fillStyle = `rgba(250, 204, 21, ${p.life})`;
-    ctx.fillRect(p.x, p.y, 4, 2.5);
-    p.x += p.vx; p.y += p.vy; p.vy += 0.14; p.life -= 0.04;
+    pushBox(polys, p.x-0.04, p.x+0.04, p.y-0.03, p.y+0.03, p.z-0.04, p.z+0.04, [250,204,21]);
+    p.x += p.vx; p.y += p.vy; p.z += p.vz; p.vy -= 0.006; p.life -= 0.035;
   });
 
-  if (st.power) st.spin += 0.25;
+  // Painter's depth sort
+  polys.sort((a,b) => b.depth - a.depth);
+  polys.forEach(f => {
+    ctx.beginPath();
+    f.pts.forEach((pt, idx) => {
+      const p = project3D(pt[0], pt[1], pt[2], w, h);
+      if (idx === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+    });
+    ctx.closePath();
+    ctx.fillStyle = f.color;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(15,23,42,0.38)';
+    ctx.lineWidth = 0.7;
+    ctx.stroke();
+  });
+
+  // 3D Etiketler (çakışma olmadan)
+  drawLabel(-1.75, 1.55, 0, 'Ayna', w, h);
+  drawLabel(0.55, 1.18, 0, 'İş Parçası', w, h);
+  drawLabel(carX, 0.92, 0.85, 'Kesici Takım', w, h);
+  drawLabel(3.72, 1.32, 0, 'Gezer Punta', w, h);
+
+  if (st.power) st.spin += 0.14;
   requestAnimationFrame(render);
 }
+
 syncHUD(); render();
 </script>
 </body>
