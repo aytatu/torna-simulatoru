@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>3D Torna Tezgahı Eğitim Simülatörü (Kameralı 3D v8)</title>
+  <title>3D Torna Tezgahı Eğitim Simülatörü (Kameralı 3D v8.1)</title>
   <style>
     :root {
       --bg: #0b111c;
@@ -47,7 +47,7 @@
     button.warn { background: #b45309; border-color: #92400e; }
     button.danger { background: #b91c1c; border-color: #991b1b; }
     button.primary { background: #0284c7; border-color: #0369a1; }
-    button.active-cam { background: #0ea5e9; color: #061220; border-color: #7dd3fc; }
+    button.active-cam { background: #0369a1; color: #f8fafc; border-color: #7dd3fc; }
 
     .layout { display: grid; grid-template-columns: 1.7fr 1fr; gap: 8px; }
     @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
@@ -85,7 +85,8 @@
       position: absolute; left: 8px; bottom: 8px;
       display: flex; flex-wrap: wrap; gap: 5px;
     }
-    .cam-bar button { padding: 5px 8px; font-size: 11px; background: rgba(15, 23, 42, 0.88); }
+    .cam-bar button { padding: 5px 8px; font-size: 11px; background: rgba(15, 23, 42, 0.9); color: #f8fafc; }
+    .cam-bar button.active-cam { background: #0369a1; color: #f8fafc; border-color: #7dd3fc; }
 
     .dpad {
       position: absolute; right: 10px; bottom: 10px;
@@ -121,7 +122,7 @@
   <div class="topbar">
     <div>
       <h1>3D Torna Tezgahı Eğitim Simülatörü</h1>
-      <small>Çevrimdışı v8 • Kameralı 3D Görünüm • Ø30 mm Mil &amp; 14 İşlem</small>
+      <small>Çevrimdışı v8.1 • Kameralı 3D Görünüm • Ø30 mm Mil &amp; 14 İşlem</small>
     </div>
     <div class="row">
       <button id="btnPower" class="danger">⏻ GÜÇ: KAPALI</button>
@@ -432,14 +433,18 @@ function pushCylinder(list, x0, x1, r, cy, rgb, segs = 18, spinOffset = 0) {
   }
 }
 
-function drawLabel(x, y, z, text, w, h) {
+function drawLabel(x, y, z, text, w, h, dx = 0, dy = 0) {
   const p = project3D(x, y, z, w, h);
+  const sx = p.sx + dx, sy = p.sy + dy;
   ctx.font = '600 11px -apple-system, sans-serif';
   const pad = 5, tw = ctx.measureText(text).width;
-  ctx.fillStyle = 'rgba(9,16,27,0.78)';
-  ctx.fillRect(p.sx - tw/2 - pad, p.sy - 18, tw + pad*2, 17);
-  ctx.fillStyle = '#e2e8f0';
-  ctx.fillText(text, p.sx - tw/2, p.sy - 6);
+  ctx.fillStyle = 'rgba(9,16,27,0.86)';
+  ctx.fillRect(sx - tw/2 - pad, sy - 18, tw + pad*2, 17);
+  ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+  ctx.lineWidth = 0.6;
+  ctx.strokeRect(sx - tw/2 - pad, sy - 18, tw + pad*2, 17);
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillText(text, sx - tw/2, sy - 6);
 }
 
 function render() {
@@ -517,10 +522,10 @@ function render() {
     ctx.stroke();
   });
 
-  drawLabel(-1.75, 1.55, 0, 'Ayna', w, h);
-  drawLabel(0.55, 1.18, 0, 'İş Parçası', w, h);
-  drawLabel(carX, 0.92, 0.85, 'Kesici Takım', w, h);
-  drawLabel(3.72, 1.32, 0, 'Gezer Punta', w, h);
+  drawLabel(-1.75, 1.55, 0, 'Ayna', w, h, 0, -4);
+  drawLabel(0.35, 1.18, 0, 'İş Parçası', w, h, -18, -14);
+  drawLabel(carX, 0.92, 0.85, 'Kesici Takım', w, h, 24, 14);
+  drawLabel(3.72, 1.32, 0, 'Gezer Punta', w, h, 0, -4);
 
   if (st.power) st.spin += 0.14;
   requestAnimationFrame(render);
